@@ -61,3 +61,18 @@ export function calcularSaldos(
       return { ...movimiento, saldoAnterior: anterior, saldoNuevo: nuevo };
     });
 }
+
+export type Disponibilidad = { estado: "disponible" | "pocas" | "agotado"; texto: string };
+
+export function disponibilidad(existencias: number): Disponibilidad {
+  if (existencias <= 0) return { estado: "agotado", texto: "Agotado" };
+  if (existencias === 1) return { estado: "pocas", texto: "Última unidad disponible" };
+  if (existencias <= UMBRAL_INVENTARIO_BAJO) return { estado: "pocas", texto: `Últimas ${existencias} unidades` };
+  return { estado: "disponible", texto: `Disponible · ${existencias} unidades` };
+}
+
+export function resumenDescripcion(descripcion: string): string {
+  const limpia = descripcion.trim();
+  const fin = limpia.search(/[.!?](\s|$)/);
+  return fin === -1 ? limpia : limpia.slice(0, fin + 1);
+}

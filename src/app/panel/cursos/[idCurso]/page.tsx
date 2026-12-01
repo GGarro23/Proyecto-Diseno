@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { CursoAsignadoProfesor } from "@/components/profesor/curso-asignado-profesor";
+import { EstadoCarga } from "@/components/ui/estado";
 
 async function Contenido({ params }: { params: Promise<{ idCurso: string }> }) {
   const { idCurso } = await params;
@@ -15,7 +16,7 @@ async function Contenido({ params }: { params: Promise<{ idCurso: string }> }) {
 
 export default function PaginaCursoAsignado({ params }: PageProps<"/panel/cursos/[idCurso]">) {
   return (
-    <Suspense fallback={<p className="mx-auto max-w-6xl px-6 py-10 text-gris">Cargando curso...</p>}>
+    <Suspense fallback={<EstadoCarga texto="Cargando curso…" className="mx-auto max-w-6xl px-6" />}>
       <Contenido params={params} />
     </Suspense>
   );

@@ -92,7 +92,7 @@ export function InscripcionCurso({ curso, horarios, cuposDisponibles }: Props) {
               ))}
             </div>
           </div>
-          {error && <p className="text-sm text-red-800">{error}</p>}
+          {error && <p className="text-sm text-error">{error}</p>}
           <div className="flex gap-3">
             <Boton onClick={confirmar} disabled={procesando} className="rounded-md">{procesando ? "Inscribiendo..." : "Confirmar inscripción"}</Boton>
             <Boton variante="secundario" onClick={() => setAbierto(false)} className="rounded-md">Cancelar</Boton>
@@ -101,4 +101,4 @@ export function InscripcionCurso({ curso, horarios, cuposDisponibles }: Props) {
       </Modal>
     </>
   );
-}
+}

@@ -11,6 +11,7 @@ import {
   apiConsultarMisPedidos,
   type PedidoResumen,
 } from "@/lib/api-ventas";
+import { EstadoCarga } from "@/components/ui/estado";
 
 type Props = {
   idUsuario: number;
@@ -80,9 +81,7 @@ export function ListaPedidosCliente({
   if (cargando) {
     return (
       <div className="border border-borde bg-papel p-8 text-center">
-        <p className="text-gris">
-          Cargando tus pedidos...
-        </p>
+        <EstadoCarga texto="Cargando tus pedidos…" />
       </div>
     );
   }
@@ -93,7 +92,7 @@ export function ListaPedidosCliente({
         role="alert"
         className="border border-borde bg-papel p-8 text-center"
       >
-        <p className="text-red-700">
+        <p className="text-error">
           {error}
         </p>
       </div>
@@ -103,8 +102,11 @@ export function ListaPedidosCliente({
   if (pedidos.length === 0) {
     return (
       <div className="flex flex-col items-center gap-5 border border-borde bg-papel p-12 text-center">
-        <p className="text-gris">
+        <p className="font-medium text-tinta">
           Todavía no tienes pedidos.
+        </p>
+        <p className="-mt-3 text-sm text-gris">
+          Cuando completes una compra, aquí podrás seguir su estado.
         </p>
 
         <BotonEnlace href="/catalogo" className="rounded-md">
@@ -166,7 +168,7 @@ export function ListaPedidosCliente({
               <td
                 className={`px-5 py-4 ${
                   pedido.estadoPago === "PENDIENTE"
-                    ? "text-amber-700"
+                    ? "text-naranja-oscuro"
                     : ""
                 }`}
               >

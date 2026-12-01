@@ -99,7 +99,7 @@ export function EntregaCompra({
       })}
 
       {errores.modalidad && (
-        <p className="text-sm text-red-800">
+        <p className="text-sm text-error">
           {errores.modalidad}
         </p>
       )}

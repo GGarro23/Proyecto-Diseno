@@ -43,7 +43,7 @@ export function AvisoCookies() {
     >
       <p className="text-sm leading-relaxed text-gris">
         Usamos solo la cookie necesaria para mantener tu sesión iniciada. No usamos cookies de publicidad ni de analítica.{" "}
-        <Link href="/cookies" className="text-naranja hover:underline">
+        <Link href="/cookies" className="text-naranja-oscuro underline underline-offset-2 hover:text-naranja">
           Más información
         </Link>
       </p>

@@ -81,7 +81,7 @@ export function RegistroAsistenciasProfesor({ idCurso, dias, inscripciones, nomb
             max={new Date().toLocaleDateString("en-CA")}
             value={fecha}
             onChange={(e) => { setFecha(e.target.value); setMarcas({}); setMensaje(null); }}
-            className="border border-borde bg-white px-4 py-2 text-sm outline-none focus:border-cafe"
+            className="border border-borde bg-white px-4 py-2 text-sm focus:border-cafe"
           />
         </label>
         <Insignia>{etiqueta}</Insignia>
@@ -101,10 +101,10 @@ export function RegistroAsistenciasProfesor({ idCurso, dias, inscripciones, nomb
                   onClick={() => alternar(i.idInscripcion)}
                   disabled={registrada(i.idInscripcion)}
                   className={`flex items-center gap-2 rounded-full px-4 py-2 text-xs ${
-                    estado === "Presente" ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-800"
+                    estado === "Presente" ? "bg-exito-claro text-exito" : "bg-error-claro text-error"
                   } disabled:cursor-default`}
                 >
-                  <span className={`size-2 rounded-full ${estado === "Presente" ? "bg-emerald-600" : "bg-red-700"}`} />
+                  <span className={`size-2 rounded-full ${estado === "Presente" ? "bg-exito" : "bg-error"}`} />
                   {estado}
                 </button>
               </li>
@@ -113,10 +113,10 @@ export function RegistroAsistenciasProfesor({ idCurso, dias, inscripciones, nomb
         </ul>
       )}
 
-      {mensaje && <p className={`text-sm ${mensaje.error ? "text-red-800" : "text-gris"}`}>{mensaje.texto}</p>}
+      {mensaje && <p className={`text-sm ${mensaje.error ? "text-error" : "text-gris"}`}>{mensaje.texto}</p>}
       {pendientes.length > 0 && (
         <Boton onClick={guardar} disabled={procesando} className="self-start rounded-md">{procesando ? "Guardando..." : "Guardar asistencia"}</Boton>
       )}
     </div>
   );
-}
+}

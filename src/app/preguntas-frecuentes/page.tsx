@@ -15,7 +15,7 @@ const GRUPOS: { titulo: string; preguntas: Pregunta[] }[] = [
         pregunta: "¿Cómo compro un instrumento?",
         respuesta: (
           <>
-            Elige el producto en <Link href="/catalogo" className="text-naranja hover:underline">Instrumentos</Link>,
+            Elige el producto en <Link href="/catalogo" className="text-naranja-oscuro underline underline-offset-2 hover:text-naranja">Instrumentos</Link>,
             agrégalo al carrito e inicia sesión. En el carrito revisas tu selección, eliges la entrega y confirmas el pago.
           </>
         ),
@@ -48,7 +48,7 @@ const GRUPOS: { titulo: string; preguntas: Pregunta[] }[] = [
         pregunta: "¿Cómo sé en qué estado está mi pedido?",
         respuesta: (
           <>
-            Consulta <Link href="/mis-pedidos" className="text-naranja hover:underline">Mis pedidos</Link>. También te
+            Consulta <Link href="/mis-pedidos" className="text-naranja-oscuro underline underline-offset-2 hover:text-naranja">Mis pedidos</Link>. También te
             enviamos un correo cada vez que el pedido cambia de estado: en preparación, empacado, enviado o listo para
             retiro.
           </>
@@ -63,7 +63,7 @@ const GRUPOS: { titulo: string; preguntas: Pregunta[] }[] = [
         pregunta: "¿Cómo me inscribo en un curso?",
         respuesta: (
           <>
-            Inicia sesión, entra a la <Link href="/academia" className="text-naranja hover:underline">Academia</Link>,
+            Inicia sesión, entra a la <Link href="/academia" className="text-naranja-oscuro underline underline-offset-2 hover:text-naranja">Academia</Link>,
             abre el curso y presiona «Inscribirme». El curso debe estar abierto y tener cupos disponibles.
           </>
         ),
@@ -103,6 +103,7 @@ export default function PreguntasFrecuentes() {
   return (
     <Documento
       ruta="/preguntas-frecuentes"
+      sobretitulo="Centro de ayuda"
       titulo="Preguntas"
       destacado="frecuentes"
       introduccion={

@@ -138,14 +138,14 @@ const enviar = async (e: FormEvent) => {
               onChange={(e) => setBusqueda(e.target.value)}
               placeholder="Buscar producto..."
               aria-label="Buscar producto"
-              className="w-full py-3 text-sm outline-none"
+              className="w-full py-3 text-sm"
             />
           </label>
           <select
             value={idProducto}
             onChange={(e) => setIdProducto(e.target.value)}
             aria-label="Producto"
-            className="w-full border border-borde bg-white px-4 py-3 text-sm outline-none focus:border-cafe"
+            className="w-full border border-borde bg-white px-4 py-3 text-sm focus:border-cafe"
           >
             {opciones.map((p) => (
               <option key={p.idProducto} value={p.idProducto}>
@@ -211,7 +211,7 @@ const enviar = async (e: FormEvent) => {
         />
       )}
 
-      <div className={`flex items-center justify-between border-l-4 p-5 ${resultante < 0 ? "border-red-700 bg-red-50" : "border-cafe bg-crema"}`}>
+      <div className={`flex items-center justify-between border-l-4 p-5 ${resultante < 0 ? "border-error bg-error-claro" : "border-cafe bg-crema"}`}>
         <div>
           <p className="text-xs uppercase tracking-wider text-gris">Existencias resultantes</p>
           <p className="mt-1 text-sm">
@@ -222,7 +222,7 @@ const enviar = async (e: FormEvent) => {
         <p className="font-serif text-4xl">{resultante}</p>
       </div>
 
-      {errores.general && <p className="text-sm text-red-700">{errores.general}</p>}
+      {errores.general && <p className="text-sm text-error">{errores.general}</p>}
 
       <div className="flex justify-end gap-3">
         <Boton type="button" variante="secundario" onClick={alCancelar} className="rounded-md">Cancelar</Boton>
@@ -239,4 +239,4 @@ function Dato({ titulo, valor }: { titulo: string; valor: string }) {
       <p className="mt-2 font-serif text-2xl">{valor}</p>
     </div>
   );
-}
+}

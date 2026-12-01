@@ -16,22 +16,23 @@ const SECCIONES: { href: string; texto: string; icono: NombreIcono }[] = [
 export function BarraAdmin() {
   const ruta = usePathname();
   return (
-    <aside className="flex w-60 shrink-0 flex-col bg-cafe-oscuro text-papel">
-      <div className="flex items-center gap-3 border-b border-papel/15 p-6">
+    <aside className="shrink-0 bg-cafe-oscuro text-papel lg:flex lg:w-60 lg:flex-col">
+      <div className="hidden items-center gap-3 border-b border-papel/15 p-6 lg:flex">
         <span className="flex size-10 items-center justify-center rounded-full border border-papel/40 font-serif">IV</span>
         <div>
           <p className="font-serif text-lg leading-none">Administración</p>
-          <p className="mt-1 text-[10px] tracking-[0.2em] text-papel/60">INTERVALLUM</p>
+          <p className="mt-1 text-[10px] tracking-[0.2em] text-papel/80">INTERVALLUM</p>
         </div>
       </div>
-      <nav className="flex flex-col gap-1 p-4">
+      <nav aria-label="Administración" className="flex gap-1 overflow-x-auto px-2 py-2 lg:flex-col lg:overflow-visible lg:p-4">
         {SECCIONES.map((s) => {
           const activa = s.href === "/admin" ? ruta === "/admin" : ruta.startsWith(s.href);
           return (
             <Link
               key={s.href}
               href={s.href}
-              className={`flex items-center gap-3 border-l-2 px-4 py-3 text-sm ${
+              aria-current={activa ? "page" : undefined}
+              className={`flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3 py-3 text-sm lg:gap-3 lg:border-b-0 lg:border-l-2 lg:px-4 ${
                 activa ? "border-naranja bg-papel/10" : "border-transparent text-papel/75 hover:bg-papel/5"
               }`}
             >
@@ -43,4 +44,4 @@ export function BarraAdmin() {
       </nav>
     </aside>
   );
-}
+}

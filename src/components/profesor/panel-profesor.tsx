@@ -8,6 +8,7 @@ import { Insignia, Sobretitulo } from "@/components/ui/textos";
 import { proximoHorario, textoProximaClase } from "@/lib/horarios";
 import { useOferta } from "@/components/academia/oferta";
 import type { Sesion } from "@/modules/autenticacion-usuarios/schema";
+import { EstadoCarga, EstadoVacio } from "@/components/ui/estado";
 
 export function PanelProfesor({ sesion }: { sesion: Sesion }) {
   const inscripciones = useInscripciones();
@@ -24,14 +25,14 @@ export function PanelProfesor({ sesion }: { sesion: Sesion }) {
     <div className="flex flex-col gap-8">
       <div>
         <Sobretitulo>Portal docente</Sobretitulo>
-        <h1 className="mt-3 font-serif text-5xl">
+        <h1 className="mt-3 font-serif text-4xl sm:text-5xl">
           Mis <em className="text-naranja">cursos</em>
         </h1>
         <p className="mt-2 text-gris">Organiza tus clases y acompaña el progreso de tus estudiantes.</p>
       </div>
 
-      {cargando && <p className="text-sm text-gris">Cargando cursos asignados...</p>}
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      {cargando && <EstadoCarga texto="Cargando cursos asignados…" />}
+      {error && <p role="alert" className="text-sm text-error">{error}</p>}
       <div className="grid gap-5 md:grid-cols-3">
         <Indicador titulo="Cursos asignados" valor={String(asignados.length)} detalle={`${abiertos} ${abiertos === 1 ? "abierto" : "abiertos"}`} />
         <Indicador titulo="Estudiantes" valor={String(totalEstudiantes)} detalle="Con inscripción activa" />
@@ -45,7 +46,7 @@ export function PanelProfesor({ sesion }: { sesion: Sesion }) {
       <section>
         <h2 className="font-serif text-3xl">Cursos asignados</h2>
         {asignados.length === 0 ? (
-          <p className="mt-4 text-gris">Todavía no tienes cursos asignados.</p>
+          <EstadoVacio className="mt-4 border border-borde bg-papel" titulo="Todavía no tienes cursos asignados." detalle="Cuando el administrador te asigne un curso, aparecerá aquí." />
         ) : (
           <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {asignados.map((c) => (
@@ -88,4 +89,4 @@ function Indicador({ titulo, valor, detalle }: { titulo: string; valor: string; 
       <p className="mt-2 text-xs text-gris">{detalle}</p>
     </div>
   );
-}
+}

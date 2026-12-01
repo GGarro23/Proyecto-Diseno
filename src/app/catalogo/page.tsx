@@ -3,7 +3,8 @@ import { ListadoCatalogo } from "@/components/catalogo/listado-catalogo";
 import {
   obtenerProductos,
   obtenerCategorias,
-} from "@/modules/catalogo-inventario/consultas";
+} from "@/modules/catalogo-inventario/service";
+import { EstadoCarga } from "@/components/ui/estado";
 
 async function CatalogoDesdeBD() {
   const [productos, categorias] = await Promise.all([
@@ -24,7 +25,7 @@ export default function Catalogo() {
     <div className="mx-auto max-w-6xl px-6 py-12">
       <div className="mb-10 text-center">
 
-        <h1 className="mt-3 font-serif text-5xl">
+        <h1 className="mt-3 font-serif text-4xl sm:text-5xl">
           Instrumentos de nuestro {" "}
           <em className="text-naranja">catálogo</em>
         </h1>
@@ -36,9 +37,7 @@ export default function Catalogo() {
 
       <Suspense
         fallback={
-          <p className="text-center text-gris">
-            Cargando instrumentos...
-          </p>
+          <EstadoCarga texto="Cargando instrumentos…" />
         }
       >
         <CatalogoDesdeBD />

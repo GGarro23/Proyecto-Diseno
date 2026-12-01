@@ -7,15 +7,16 @@ import { GaleriaPresentacion } from "@/components/inicio/galeria-presentacion";
 import { Suspense } from "react";
 import { Icono } from "@/components/ui/icono";
 import { Sobretitulo } from "@/components/ui/textos";
-import { obtenerCategorias, obtenerProductos } from "@/modules/catalogo-inventario/consultas";
-import { obtenerCifrasAcademia } from "@/modules/academia/consultas";
+import { obtenerCategorias, obtenerProductos } from "@/modules/catalogo-inventario/service";
+import { obtenerCifrasAcademia } from "@/modules/academia/service";
 import type { Categoria, Producto } from "@/modules/catalogo-inventario/schema";
+import { EstadoCarga } from "@/components/ui/estado";
 
 function Presentacion() {
   return (
     <section className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-12 lg:grid-cols-2">
       <div className="flex flex-col gap-6">
-        <h1 className="font-serif text-6xl leading-tight">
+        <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl leading-tight">
           Donde la música
           <br />
           <em className="text-naranja">encuentra su espacio</em>
@@ -33,7 +34,7 @@ function Presentacion() {
           </Link>
         </div>
         <div className="relative -ml-16 h-8" aria-hidden>
-          <span className="absolute -top-3 left-14 font-serif text-5xl text-borde">𝄞</span>
+          <span aria-hidden className="absolute -top-3 left-14 font-serif text-5xl text-decorativo">𝄞</span>
           <div className="flex h-full flex-col justify-between">
             {[0, 1, 2, 3, 4].map((i) => (
               <span key={i} className="h-px bg-borde" />
@@ -116,7 +117,7 @@ function Academia() {
       <Foto src="/img/inicio/academia.jpg" alt="Violín y arco" className="min-h-[380px] bg-cafe-oscuro" />
       <div className="flex flex-col justify-center gap-5 bg-cafe px-12 py-12 text-papel">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-naranja-claro">Academia Intervallum</p>
-        <h2 className="font-serif text-5xl leading-tight">
+        <h2 className="font-serif text-4xl sm:text-5xl leading-tight">
           Aprende a expresarte,
           <br />
           <em className="text-papel/50">con una melodía.</em>
@@ -182,9 +183,7 @@ export default function Inicio() {
       <Suspense
         fallback={
           <div className="mx-auto max-w-6xl px-6 py-12">
-            <p className="text-center text-gris">
-              Cargando catálogo de instrumentos...
-            </p>
+            <EstadoCarga texto="Cargando catálogo de instrumentos…" />
           </div>
         }
       >
@@ -195,4 +194,4 @@ export default function Inicio() {
 
     </>
   );
-}
+}

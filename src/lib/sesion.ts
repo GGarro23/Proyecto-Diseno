@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 
 const NOMBRE = "intervallum-sesion";
 const DURACION_SEGUNDOS = 8 * 60 * 60;
@@ -35,6 +36,7 @@ export async function idUsuarioDeSesion(): Promise<number | null> {
   const esperada = Buffer.from(firmar(contenido));
   const recibida = Buffer.from(firma);
   if (esperada.length !== recibida.length || !timingSafeEqual(esperada, recibida)) return null;
+  await connection();
   try {
     const { u, v } = JSON.parse(Buffer.from(contenido, "base64url").toString()) as { u: number; v: number };
     return Date.now() < v ? u : null;

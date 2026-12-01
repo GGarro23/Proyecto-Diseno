@@ -11,6 +11,7 @@ import {
   type DatosCategoria,
   type ErroresCategoria,
 } from "@/modules/catalogo-inventario/validaciones";
+import { EstadoCarga } from "@/components/ui/estado";
 
 type CategoriaReal = {
   idCategoria: number;
@@ -103,7 +104,7 @@ export function CategoriasAdmin({ alTerminar }: { alTerminar: (texto: string) =>
     <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
       <section className="border border-borde bg-papel">
         {errorCarga && (
-          <div role="alert" className="border-b border-borde p-5 text-sm text-red-700">
+          <div role="alert" className="border-b border-borde p-5 text-sm text-error">
             <p>{errorCarga}</p>
             <button type="button" className="mt-2 underline" onClick={() => void recargar()}>
               Reintentar
@@ -123,7 +124,7 @@ export function CategoriasAdmin({ alTerminar }: { alTerminar: (texto: string) =>
           <tbody>
             {cargando && categorias.length === 0 && (
               <tr>
-                <td colSpan={4} className="px-5 py-8 text-center text-gris">Cargando categorías...</td>
+                <td colSpan={4} className="px-5"><EstadoCarga texto="Cargando categorías…" className="py-6" /></td>
               </tr>
             )}
             {!cargando && categorias.length === 0 && !errorCarga && (
@@ -189,17 +190,17 @@ export function CategoriasAdmin({ alTerminar }: { alTerminar: (texto: string) =>
                 aria-pressed={datos.simbolo === simbolo}
                 aria-label={`Símbolo ${simbolo}`}
                 className={`rounded-md border py-2 text-2xl transition ${
-                  datos.simbolo === simbolo ? "border-naranja bg-naranja-claro text-naranja" : "border-borde text-tinta hover:border-cafe"
+                  datos.simbolo === simbolo ? "border-naranja bg-naranja-claro text-naranja-oscuro" : "border-borde text-tinta hover:border-cafe"
                 }`}
               >
                 {simbolo}
               </button>
             ))}
           </div>
-          {errores.simbolo && <span className="text-xs text-red-700">{errores.simbolo}</span>}
+          {errores.simbolo && <span className="text-xs text-error">{errores.simbolo}</span>}
         </fieldset>
 
-        {error && <p className="text-sm text-red-700">{error}</p>}
+        {error && <p className="text-sm text-error">{error}</p>}
 
         <div className="flex gap-3">
           {idEdicion !== null && (

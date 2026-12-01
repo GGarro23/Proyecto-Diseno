@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Sobretitulo } from "@/components/ui/textos";
 
 export type Seccion = { titulo: string; contenido: ReactNode };
 
@@ -11,6 +12,7 @@ const DOCUMENTOS = [
 ];
 
 export function Documento({
+  sobretitulo,
   titulo,
   destacado,
   actualizado,
@@ -18,6 +20,7 @@ export function Documento({
   secciones,
   ruta,
 }: {
+  sobretitulo: string;
   titulo: string;
   destacado: string;
   actualizado?: string;
@@ -44,7 +47,8 @@ export function Documento({
 
       <article className="flex max-w-3xl flex-col gap-10">
         <header className="flex flex-col gap-3">
-          <h1 className="font-serif text-5xl">
+          <Sobretitulo>{sobretitulo}</Sobretitulo>
+          <h1 className="font-serif text-4xl sm:text-5xl">
             {titulo} <em className="text-naranja">{destacado}</em>
           </h1>
           {actualizado && <p className="text-xs text-gris">Última actualización: {actualizado}</p>}

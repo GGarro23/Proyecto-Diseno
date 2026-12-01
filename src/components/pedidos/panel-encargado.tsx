@@ -3,7 +3,7 @@
 
 import { useCallback, useState } from "react";
 
-import { Aviso } from "@/components/ui/aviso";
+import { Aviso, avisoError, type MensajeAviso } from "@/components/ui/aviso";
 import { Icono } from "@/components/ui/icono";
 import {
   Insignia,
@@ -24,6 +24,7 @@ import {
   usePedidosReales,
   type PedidoPanel,
 } from "./pedidos";
+import { EstadoCarga } from "@/components/ui/estado";
 
 const VISTAS = [
   "Vista Kanban",
@@ -116,7 +117,7 @@ export function PanelEncargado({
     (typeof VISTAS)[number]
   >("Vista Kanban");
 
-  const [aviso, setAviso] = useState<string | null>(
+  const [aviso, setAviso] = useState<MensajeAviso | null>(
     null
   );
 
@@ -157,7 +158,7 @@ export function PanelEncargado({
 
     if (!estadoNuevo) {
       setAviso(
-        "El pedido ya se encuentra en su estado final."
+        avisoError("El pedido ya se encuentra en su estado final.")
       );
       return;
     }
@@ -171,7 +172,7 @@ export function PanelEncargado({
       );
 
       if (!resultado.ok) {
-        setAviso(resultado.error);
+        setAviso(avisoError(resultado.error));
         return;
       }
 
@@ -184,7 +185,7 @@ export function PanelEncargado({
       void refrescar(true);
     } catch {
       setAviso(
-        "No fue posible actualizar el pedido. Consulta su estado antes de reintentarlo."
+        avisoError("No fue posible actualizar el pedido. Consulta su estado antes de reintentarlo.")
       );
     } finally {
       setActualizando(null);
@@ -198,7 +199,7 @@ export function PanelEncargado({
           Centro de operaciones
         </Sobretitulo>
 
-        <h1 className="mt-3 font-serif text-5xl">
+        <h1 className="mt-3 font-serif text-4xl sm:text-5xl">
           Pedidos en{" "}
           <em className="text-naranja">
             movimiento
@@ -215,9 +216,7 @@ export function PanelEncargado({
       </div>
 
       {cargando && (
-        <p className="text-sm text-gris">
-          Consultando pedidos...
-        </p>
+        <EstadoCarga texto="Consultando pedidos…" />
       )}
 
       {error && (
@@ -225,7 +224,7 @@ export function PanelEncargado({
           role="alert"
           className="border border-borde bg-papel p-5"
         >
-          <p className="text-sm text-red-700">
+          <p className="text-sm text-error">
             {error}
           </p>
 
