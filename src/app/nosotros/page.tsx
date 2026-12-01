@@ -29,9 +29,9 @@ export default function Nosotros() {
   return (
     <>
       <section className="grid bg-naranja-oscuro lg:grid-cols-2">
-        <div className="flex items-center px-6 py-16 lg:pl-16 lg:pr-12">
-          <div className="flex flex-col gap-6 bg-crema p-10 shadow-lg">
-            <h1 className="font-serif text-6xl leading-tight">
+        <div className="flex items-center px-4 py-10 sm:px-6 sm:py-16 lg:pl-16 lg:pr-12">
+          <div className="flex min-w-0 flex-col gap-6 bg-crema p-6 shadow-lg sm:p-10">
+            <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl leading-tight">
               Una tienda y academia
               <br />
               <em className="text-naranja">hecha de música</em>
@@ -63,7 +63,7 @@ export default function Nosotros() {
       <section className="mt-10 bg-cafe text-papel">
         <div className="mx-auto grid max-w-6xl gap-10 px-6 py-16 lg:grid-cols-[1fr_1.2fr]">
           <div>
-            <h2 className="mt-3 font-serif text-5xl leading-tight">
+            <h2 className="mt-3 font-serif text-4xl sm:text-5xl leading-tight">
               Para todas las personas
               <br />
               <em className="text-papel/50">que gustan de la música</em>
@@ -78,4 +78,4 @@ export default function Nosotros() {
       </section>
     </>
   );
-}
+}

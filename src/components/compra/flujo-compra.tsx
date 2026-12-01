@@ -451,7 +451,7 @@ export function FlujoCompra() {
   const encabezado = (
     <div className="mb-10 flex flex-col items-center gap-3 text-center">
 
-      <h1 className="font-serif text-5xl">
+      <h1 className="font-serif text-4xl sm:text-5xl">
         {TITULOS[paso - 1]}
       </h1>
 
@@ -535,7 +535,7 @@ export function FlujoCompra() {
           {errorPago && (
             <p
               role="alert"
-              className="mt-4 text-sm text-red-600"
+              className="mt-4 text-sm text-error"
             >
               {errorPago}
             </p>
@@ -563,7 +563,7 @@ export function FlujoCompra() {
           {errorPago && (
             <p
               role="alert"
-              className="mt-4 text-sm text-red-600"
+              className="mt-4 text-sm text-error"
             >
               {errorPago}
             </p>

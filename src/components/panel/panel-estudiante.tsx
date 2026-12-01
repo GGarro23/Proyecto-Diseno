@@ -10,6 +10,7 @@ import { DIAS, proximoHorario, textoProximaClase } from "@/lib/horarios";
 import { useOferta } from "@/components/academia/oferta";
 import type { Sesion } from "@/modules/autenticacion-usuarios/schema";
 import { formatearFecha } from "@/lib/formato";
+import { EstadoCarga, EstadoVacio } from "@/components/ui/estado";
 
 export function PanelEstudiante({ sesion }: { sesion: Sesion }) {
   const { cursos, horarios, nombresProfesores, cargando, error } = useOferta();
@@ -29,14 +30,14 @@ export function PanelEstudiante({ sesion }: { sesion: Sesion }) {
     <div className="flex flex-col gap-8">
       <div>
         <Sobretitulo>Portal del estudiante</Sobretitulo>
-        <h1 className="mt-3 font-serif text-5xl">
+        <h1 className="mt-3 font-serif text-4xl sm:text-5xl">
           Mi espacio <em className="text-naranja">musical</em>
         </h1>
         <p className="mt-2 text-gris">Hola, {sesion.usuario.nombre.split(" ")[0]}. Tu semana musical, en un solo lugar.</p>
       </div>
 
-      {cargando && <p className="text-sm text-gris">Cargando tus cursos...</p>}
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      {cargando && <EstadoCarga texto="Cargando tus cursos…" />}
+      {error && <p role="alert" className="text-sm text-error">{error}</p>}
       <div className="grid gap-5 md:grid-cols-3">
         <Indicador titulo="Cursos activos" valor={String(activas.length)} detalle={`${inscripciones.length} ${inscripciones.length === 1 ? "inscripción" : "inscripciones"} en total`} />
         <Indicador
@@ -74,9 +75,12 @@ export function PanelEstudiante({ sesion }: { sesion: Sesion }) {
         <Sobretitulo>Aprendizaje</Sobretitulo>
         <h2 className="mt-2 font-serif text-3xl">Mis cursos</h2>
         {inscripciones.length === 0 ? (
-          <p className="mt-4 text-gris">
-            Todavía no tienes inscripciones. <Link href="/academia" className="text-naranja hover:underline">Ver oferta académica</Link>
-          </p>
+          <EstadoVacio
+            className="mt-4 border border-borde bg-papel"
+            titulo="Todavía no tienes inscripciones."
+            detalle="Cuando te inscribas en un curso, aquí verás sus horarios y tu asistencia."
+            accion={<Link href="/academia" className="font-semibold text-naranja-oscuro underline-offset-4 hover:underline">Ver oferta académica →</Link>}
+          />
         ) : (
           <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {inscripciones.map((i) => {
@@ -114,4 +118,4 @@ function Indicador({ titulo, valor, detalle }: { titulo: string; valor: string; 
       <p className="mt-2 text-xs text-gris">{detalle}</p>
     </div>
   );
-}
+}

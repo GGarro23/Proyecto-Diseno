@@ -8,6 +8,7 @@ export default function Privacidad() {
   return (
     <Documento
       ruta="/privacidad"
+      sobretitulo="Documentos legales"
       titulo="Política de"
       destacado="privacidad"
       actualizado="27 de noviembre de 2026"
@@ -81,7 +82,7 @@ export default function Privacidad() {
           contenido: (
             <p>
               Usamos solo la cookie necesaria para mantener tu sesión. Consulta el detalle en la{" "}
-              <Link href="/cookies" className="text-naranja hover:underline">política de cookies</Link>.
+              <Link href="/cookies" className="text-naranja-oscuro underline underline-offset-2 hover:text-naranja">política de cookies</Link>.
             </p>
           ),
         },

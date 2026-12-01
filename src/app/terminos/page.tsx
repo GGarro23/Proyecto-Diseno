@@ -18,6 +18,7 @@ export default function Terminos() {
   return (
     <Documento
       ruta="/terminos"
+      sobretitulo="Documentos legales"
       titulo="Términos y"
       destacado="condiciones"
       actualizado="27 de noviembre de 2026"
@@ -102,8 +103,8 @@ export default function Terminos() {
           contenido: (
             <p>
               El tratamiento de tus datos se describe en la{" "}
-              <Link href="/privacidad" className="text-naranja hover:underline">política de privacidad</Link> y en la{" "}
-              <Link href="/cookies" className="text-naranja hover:underline">política de cookies</Link>.
+              <Link href="/privacidad" className="text-naranja-oscuro underline underline-offset-2 hover:text-naranja">política de privacidad</Link> y en la{" "}
+              <Link href="/cookies" className="text-naranja-oscuro underline underline-offset-2 hover:text-naranja">política de cookies</Link>.
             </p>
           ),
         },

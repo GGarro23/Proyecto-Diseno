@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Icono } from "@/components/ui/icono";
 import type { Categoria, Producto } from "@/modules/catalogo-inventario/schema";
 import { TarjetaProducto } from "./tarjeta-producto";
+import { EstadoVacio } from "@/components/ui/estado";
 
 export function ListadoCatalogo({ productos, categorias }: { productos: Producto[]; categorias: Categoria[] }) {
   const parametros = useSearchParams();
@@ -34,7 +35,7 @@ export function ListadoCatalogo({ productos, categorias }: { productos: Producto
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
           placeholder="Buscar instrumentos o accesorios…"
-          className="w-full bg-transparent py-4 text-sm outline-none"
+          className="w-full bg-transparent py-4 text-sm"
         />
       </label>
 
@@ -64,10 +65,12 @@ export function ListadoCatalogo({ productos, categorias }: { productos: Producto
           ))}
         </div>
       ) : (
-        <p className="border border-borde bg-papel p-10 text-center text-sm text-gris">
-          No hay productos que coincidan con la búsqueda.
-        </p>
+        <EstadoVacio
+          className="border border-borde bg-papel"
+          titulo="No hay productos que coincidan con la búsqueda."
+          detalle="Prueba con otro nombre o elige otra categoría."
+        />
       )}
     </div>
   );
-}
+}

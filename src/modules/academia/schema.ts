@@ -40,3 +40,10 @@ export type Asistencia = {
   fecha: string;
   estadoAsistencia: "Presente" | "Ausente";
 };
+
+export type CursoAcademia = {
+  curso: Curso;
+  horarios: Horario[];
+  profesor: string | null;
+  cuposDisponibles: number;
+};

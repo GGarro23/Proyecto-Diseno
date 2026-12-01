@@ -161,7 +161,7 @@ export function FormularioProductoAdmin({
   return (
     <form onSubmit={enviar} noValidate className="flex flex-col gap-5">
       <div className="grid gap-5 sm:grid-cols-2">
-        <Campo etiqueta="Código" value={datos.codigo} onChange={cambiar("codigo")} error={errores.codigo} maxLength={LIMITES_CATALOGO.codigo} placeholder="GUIT-CLAS-01" />
+        <Campo etiqueta="Código" ayuda="Letras, números y guiones, por ejemplo GUIT-CLAS-01." value={datos.codigo} onChange={cambiar("codigo")} error={errores.codigo} maxLength={LIMITES_CATALOGO.codigo} placeholder="GUIT-CLAS-01" />
         <Selector etiqueta="Categoría" value={datos.idCategoria} onChange={cambiar("idCategoria")} error={errores.idCategoria}>
           <option value="">Selecciona una categoría</option>
           {categorias.map((c) => (
@@ -170,7 +170,7 @@ export function FormularioProductoAdmin({
         </Selector>
       </div>
       <Campo etiqueta="Nombre" value={datos.nombre} onChange={cambiar("nombre")} error={errores.nombre} maxLength={LIMITES_CATALOGO.nombreProducto} />
-      <Campo etiqueta="Precio (₡)" type="number" min={1} max={LIMITES_CATALOGO.precioMaximo} step="0.01" inputMode="decimal" value={datos.precio} onChange={cambiar("precio")} error={errores.precio} />
+      <Campo etiqueta="Precio (₡)" ayuda="En colones, hasta 2 decimales." type="number" min={1} max={LIMITES_CATALOGO.precioMaximo} step="0.01" inputMode="decimal" value={datos.precio} onChange={cambiar("precio")} error={errores.precio} />
       <AreaTexto etiqueta="Descripción" value={datos.descripcion} onChange={cambiar("descripcion")} error={errores.descripcion} maxLength={LIMITES_CATALOGO.descripcionProducto} />
       <section className="flex flex-col gap-3 text-sm">
         <span>Imagen del producto (opcional)</span>
@@ -230,7 +230,7 @@ export function FormularioProductoAdmin({
           </div>
         )}
         <Campo etiqueta="O ingresá una ruta o URL de imagen" placeholder="/imagenes/productos/nombre.jpg" value={datos.imagenUrl} onChange={cambiar("imagenUrl")} error={errores.imagenUrl} maxLength={500} />
-        {errorImagen && <p role="alert" className="text-sm text-red-700">{errorImagen}</p>}
+        {errorImagen && <p role="alert" className="text-sm text-error">{errorImagen}</p>}
       </section>
 
       {producto ? (
@@ -239,7 +239,7 @@ export function FormularioProductoAdmin({
         <p className="text-xs text-gris">El producto se registra activo y con 0 existencias. Las unidades se agregan con una entrada.</p>
       )}
 
-      {errorGeneral && <p className="text-sm text-red-700">{errorGeneral}</p>}
+      {errorGeneral && <p className="text-sm text-error">{errorGeneral}</p>}
 
       <div className="flex justify-end gap-3">
         <Boton type="button" variante="secundario" onClick={alCancelar} className="rounded-md">Cancelar</Boton>
@@ -247,4 +247,4 @@ export function FormularioProductoAdmin({
       </div>
     </form>
   );
-}
+}

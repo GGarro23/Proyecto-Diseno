@@ -20,11 +20,11 @@ export function Pasos({ actual }: { actual: 1 | 2 | 3 | 4 }) {
             >
               {completado ? "✓" : numero}
             </span>
-            <span className={`text-xs ${activo ? "font-medium text-tinta" : "text-gris"}`}>{nombre}</span>
-            {numero < PASOS.length && <span className="mx-2 h-px flex-1 bg-borde" />}
+            <span className={`text-xs ${activo ? "font-medium text-tinta" : "sr-only text-gris sm:not-sr-only"}`}>{nombre}</span>
+            {numero < PASOS.length && <span aria-hidden className="mx-1 h-px min-w-3 flex-1 bg-borde sm:mx-2" />}
           </li>
         );
       })}
     </ol>
   );
-}
+}

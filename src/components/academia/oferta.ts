@@ -1,8 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { Curso, Horario } from "@/modules/academia/schema";
-import type { CursoAcademia } from "@/modules/academia/consultas";
+import type { Curso, CursoAcademia, Horario } from "@/modules/academia/schema";
 
 type ResultadoOferta =
   | { ok: true; datos: CursoAcademia[] }
@@ -11,8 +10,9 @@ type ResultadoOferta =
 async function pedirOferta(): Promise<ResultadoOferta> {
   try {
     const respuesta = await fetch("/api/cursos", { cache: "no-store" });
-    if (!respuesta.ok) throw new Error("No fue posible consultar los cursos.");
-    const datos = await respuesta.json() as CursoAcademia[];
+    const cuerpo = (await respuesta.json()) as { ok: boolean; dato?: CursoAcademia[]; error?: string };
+    if (!respuesta.ok || !cuerpo.ok) throw new Error(cuerpo.error ?? "No fue posible consultar los cursos.");
+    const datos = cuerpo.dato;
     if (!Array.isArray(datos)) throw new Error("La oferta académica tiene un formato inválido.");
     return { ok: true, datos };
   } catch (e) {

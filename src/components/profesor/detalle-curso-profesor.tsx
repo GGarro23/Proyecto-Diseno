@@ -12,6 +12,7 @@ import { Insignia, Sobretitulo } from "@/components/ui/textos";
 import { useOferta } from "@/components/academia/oferta";
 import type { Sesion } from "@/modules/autenticacion-usuarios/schema";
 import { RegistroAsistenciasProfesor } from "./registro-asistencias-profesor";
+import { EstadoCarga } from "@/components/ui/estado";
 
 export function DetalleCursoProfesor({ idCurso, sesion }: { idCurso: number; sesion: Sesion }) {
   const { cursos, horarios, cargando, error } = useOferta();
@@ -20,8 +21,8 @@ export function DetalleCursoProfesor({ idCurso, sesion }: { idCurso: number; ses
   const [pestana, setPestana] = useState("Resumen");
 
   const curso = cursos.find((c) => c.idCurso === idCurso);
-  if (cargando) return <p className="text-gris">Cargando curso desde PostgreSQL...</p>;
-  if (error) return <p role="alert" className="text-red-700">{error}</p>;
+  if (cargando) return <EstadoCarga texto="Cargando curso…" />;
+  if (error) return <p role="alert" className="text-error">{error}</p>;
   if (!curso || curso.idProfesor !== sesion.usuario.idUsuario) {
     return (
       <div className="mx-auto flex max-w-xl flex-col items-center gap-4 border border-borde bg-papel p-12 text-center">
@@ -56,7 +57,7 @@ export function DetalleCursoProfesor({ idCurso, sesion }: { idCurso: number; ses
         <Foto src={curso.imagenUrl} alt={curso.nombre} className="min-h-[320px]" />
         <div className="flex flex-col justify-center gap-4 bg-cafe px-12 py-10 text-papel">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-naranja-claro">Curso asignado · {curso.estado}</p>
-          <h1 className="font-serif text-5xl">{curso.nombre}</h1>
+          <h1 className="font-serif text-4xl sm:text-5xl">{curso.nombre}</h1>
           <div className="flex flex-wrap items-center gap-6 border-t border-papel/20 pt-5 text-sm">
             {horariosCurso.map((h) => (
               <span key={h.idHorario} className="flex items-center gap-2">
@@ -108,4 +109,4 @@ export function DetalleCursoProfesor({ idCurso, sesion }: { idCurso: number; ses
       </div>
     </div>
   );
-}
+}

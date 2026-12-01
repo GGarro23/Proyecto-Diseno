@@ -41,7 +41,7 @@ export function PiePagina() {
 
         {SECCIONES.map((seccion) => (
           <nav key={seccion.titulo} aria-label={seccion.titulo} className="flex flex-col gap-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-naranja">{seccion.titulo}</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-naranja-suave">{seccion.titulo}</p>
             <ul className="flex flex-col gap-2 text-sm">
               {seccion.enlaces.map((enlace) => (
                 <li key={enlace.href}>
@@ -55,16 +55,16 @@ export function PiePagina() {
         ))}
 
         <nav aria-label="Tu cuenta" className="flex flex-col gap-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-naranja">Tu cuenta</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-naranja-suave">Tu cuenta</p>
           <EnlacesCuenta />
         </nav>
 
         <div className="flex flex-col gap-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-naranja">Contacto</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-naranja-suave">Contacto</p>
           <ul className="flex flex-col gap-3 text-sm">
             {CONTACTO.map((dato) => (
               <li key={dato.texto} className="flex items-center gap-3">
-                <Icono nombre={dato.icono} className="size-4 shrink-0 text-naranja" />
+                <Icono nombre={dato.icono} className="size-4 shrink-0 text-naranja-suave" />
                 {dato.href ? (
                   <a href={dato.href} className="transition-colors hover:text-papel">
                     {dato.texto}
@@ -79,7 +79,7 @@ export function PiePagina() {
       </div>
 
       <div className="border-t border-papel/10">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-6 text-xs md:flex-row md:justify-between">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-6 pb-28 pt-6 text-xs md:flex-row md:pb-6 md:justify-between">
           <p>© 2026 Intervallum. Todos los derechos reservados.</p>
           <nav aria-label="Documentos legales" className="flex flex-wrap gap-x-4 gap-y-1">
             {LEGALES.map((enlace) => (
@@ -93,4 +93,4 @@ export function PiePagina() {
       </div>
     </footer>
   );
-}
+}

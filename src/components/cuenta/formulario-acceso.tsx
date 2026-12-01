@@ -32,7 +32,7 @@ export function FormularioAcceso() {
     <form onSubmit={enviar} className="flex flex-col gap-5" noValidate>
       <Campo etiqueta="Correo electrónico" type="email" value={correo} onChange={(e) => setCorreo(e.target.value)} autoComplete="email" />
       <Campo etiqueta="Contraseña" type="password" value={contrasena} onChange={(e) => setContrasena(e.target.value)} autoComplete="current-password" />
-      {error && <p className="text-sm text-red-800">{error}</p>}
+      {error && <p className="text-sm text-error">{error}</p>}
       <Boton type="submit" disabled={enviando} className="rounded-md">{enviando ? "Ingresando…" : "Iniciar sesión"}</Boton>
       <p className="text-center text-sm text-gris">
         ¿No tienes una cuenta?{" "}
@@ -41,4 +41,4 @@ export function FormularioAcceso() {
       <Link href="/" className="text-center text-sm text-gris hover:text-naranja">Cancelar</Link>
     </form>
   );
-}
+}

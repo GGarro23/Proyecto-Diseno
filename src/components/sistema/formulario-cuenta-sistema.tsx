@@ -81,7 +81,7 @@ export function FormularioCuentaSistema({
           value={contrasena}
           onChange={(e) => setContrasena(e.target.value)}
           error={errores.contrasena}
-          placeholder="Mínimo 8 caracteres, con letras y números"
+          ayuda="Entre 8 y 72 caracteres, con al menos una letra y un número."
           autoComplete="new-password"
           maxLength={72}
         />
@@ -108,7 +108,7 @@ export function FormularioCuentaSistema({
         ))}
       </fieldset>
 
-      {error && <p className="text-sm text-red-700">{error}</p>}
+      {error && <p className="text-sm text-error">{error}</p>}
 
       <div className="flex justify-end gap-3">
         <Boton type="button" variante="secundario" onClick={alCancelar} className="rounded-md">Cancelar</Boton>

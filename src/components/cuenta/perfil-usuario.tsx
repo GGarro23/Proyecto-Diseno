@@ -19,7 +19,8 @@ export function PerfilUsuario({ sesion }: { sesion: Sesion }) {
   const [editando, setEditando] = useState(false);
   const [datos, setDatos] = useState({ nombre: usuario.nombre, correo: usuario.correo, telefono: usuario.telefono, provincia: usuario.provincia });
   const [errores, setErrores] = useState<ErroresCuenta>({});
-  const [aviso, setAviso] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<{ texto: string; error: boolean } | null>(null);
+  const [guardando, setGuardando] = useState(false);
 
   const iniciales = usuario.nombre.split(" ").slice(0, 2).map((p) => p[0]).join("").toUpperCase();
   const cambiar = (campo: keyof typeof datos, valor: string) => setDatos({ ...datos, [campo]: valor });
@@ -35,16 +36,19 @@ export function PerfilUsuario({ sesion }: { sesion: Sesion }) {
     if (sinCambios) {
       setErrores({});
       setEditando(false);
-      return setAviso("No hiciste cambios.");
+      return setAviso({ texto: "No hiciste cambios, así que no hubo nada que guardar.", error: false });
     }
+    if (guardando) return;
+    setGuardando(true);
     const resultado = await actualizarPerfil(datos);
+    setGuardando(false);
     if (!resultado.ok) {
       setErrores(resultado.errores ?? {});
-      return setAviso(resultado.errores ? null : resultado.error);
+      return setAviso(resultado.errores ? null : { texto: resultado.error, error: true });
     }
     setErrores({});
     setEditando(false);
-    setAviso("Los cambios se guardaron.");
+    setAviso({ texto: "Los cambios se guardaron y ya se ven en tu perfil.", error: false });
   };
 
   const cancelar = () => {
@@ -61,12 +65,12 @@ export function PerfilUsuario({ sesion }: { sesion: Sesion }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="flex items-center gap-6 border border-borde bg-naranja-claro/60 p-8">
-        <span className="flex size-20 shrink-0 items-center justify-center rounded-full bg-cafe font-serif text-2xl text-papel">
+      <section className="flex flex-wrap items-center gap-4 border border-borde bg-naranja-claro/60 p-5 sm:gap-6 sm:p-8">
+        <span className="flex size-16 shrink-0 items-center justify-center rounded-full bg-cafe font-serif text-2xl text-papel sm:size-20">
           {iniciales}
         </span>
-        <div className="flex-1">
-          <h1 className="font-serif text-4xl">{usuario.nombre}</h1>
+        <div className="min-w-0 flex-1">
+          <h1 className="font-serif text-3xl sm:text-4xl">{usuario.nombre}</h1>
           <p className="mt-1 text-sm text-gris">Miembro desde el {usuario.fechaRegistro}</p>
         </div>
         <BotonEnlace href="/mis-pedidos" variante="secundario" className="rounded-md hover:shadow-md">
@@ -89,7 +93,7 @@ export function PerfilUsuario({ sesion }: { sesion: Sesion }) {
             <form onSubmit={guardar} className="mt-6 grid gap-5 sm:grid-cols-2" noValidate>
               <Campo etiqueta="Nombre completo" value={datos.nombre} error={errores.nombre} onChange={(e) => cambiar("nombre", e.target.value)} maxLength={100} />
               <Campo etiqueta="Correo electrónico" type="email" value={datos.correo} error={errores.correo} onChange={(e) => cambiar("correo", e.target.value)} maxLength={254} />
-              <Campo etiqueta="Teléfono" type="tel" inputMode="tel" placeholder="8888-8888" value={datos.telefono} error={errores.telefono} onChange={(e) => cambiar("telefono", e.target.value)} maxLength={16} />
+              <Campo etiqueta="Teléfono" ayuda="8 dígitos; puedes incluir +506." type="tel" inputMode="tel" placeholder="8888-8888" value={datos.telefono} error={errores.telefono} onChange={(e) => cambiar("telefono", e.target.value)} maxLength={16} />
               <Selector etiqueta="Provincia" value={datos.provincia} error={errores.provincia} onChange={(e) => cambiar("provincia", e.target.value)}>
                 <option value="">Sin indicar</option>
                 {PROVINCIAS.map((p) => (
@@ -97,7 +101,7 @@ export function PerfilUsuario({ sesion }: { sesion: Sesion }) {
                 ))}
               </Selector>
               <div className="flex gap-3 sm:col-span-2">
-                <Boton type="submit" className="rounded-md">Guardar cambios</Boton>
+                <Boton type="submit" disabled={guardando} className="rounded-md">{guardando ? "Guardando…" : "Guardar cambios"}</Boton>
                 <Boton type="button" variante="secundario" onClick={cancelar} className="rounded-md">Cancelar</Boton>
               </div>
             </form>
@@ -116,7 +120,11 @@ export function PerfilUsuario({ sesion }: { sesion: Sesion }) {
               ))}
             </dl>
           )}
-          {aviso && <p className="mt-4 text-sm text-gris">{aviso}</p>}
+          {aviso && (
+            <p role={aviso.error ? "alert" : "status"} className={`mt-4 text-sm ${aviso.error ? "font-medium text-error" : "text-exito"}`}>
+              {aviso.texto}
+            </p>
+          )}
         </section>
 
         <aside className="flex flex-col gap-4 border border-borde bg-papel p-8">
@@ -128,7 +136,7 @@ export function PerfilUsuario({ sesion }: { sesion: Sesion }) {
             ))}
           </div>
           <div className="mt-auto border-t border-borde pt-4">
-            <button onClick={salir} className="rounded-md bg-red-800 px-6 py-3 text-sm font-medium text-papel transition hover:bg-red-900 hover:shadow-md">
+            <button onClick={salir} className="rounded-md bg-error px-6 py-3 text-sm font-medium text-papel transition hover:bg-error/90 hover:shadow-md">
               Cerrar sesión
             </button>
           </div>
@@ -136,4 +144,4 @@ export function PerfilUsuario({ sesion }: { sesion: Sesion }) {
       </div>
     </div>
   );
-}
+}

@@ -1,0 +1,67 @@
+
+
+se creo src/lib/validacion.ts, una libreria comun de validaciones (texto, enteros, montos, fechas reales, rutas de imagen) que usan tanto los formularios como las rutas del api; antes cada formulario validaba por su cuenta y el api casi no validaba
+
+
+cuentas: nombre con al menos un apellido (3-100 letras), correo valido y normalizado en minusculas, telefono de 8 digitos que empieza con 2/4/5/6/7/8 (acepta +506) guardado como 8888-8888, provincia de la lista, contrasena 8-72 con letra y numero, sin espacios al inicio/fin y distinta al correo
+
+
+imagen como ruta del sitio o url https jpg/png/webp
+
+
+academia: nombre de curso unico 3-120, descripcion 10-1000, cupo 1-100 y nunca menor a los inscritos, horarios entre 06:00 y 22:00 de 30 min a 4 h sin cruces en el mismo curso ni con otros cursos del profesor, asistencia sin fechas futuras, solo del ultimo año y solo en dias que el curso tiene clase
+
+
+
+script 15_categorias_y_validaciones.sql: agrega descripcion y simbolo a categoria, normaliza correos y telefonos existentes, agrega restricciones (check) solo si los datos actuales las cumplen, indice unico de promocion pendiente por curso; se puede ejecutar varias veces
+este de aquí probablemente se puede juntar con otro existente, lo mismo con el script 10 porque también tuvo cambios
+
+
+script 16_agente_ia.sql: agrega a recomendacion las columnas origen (IA/REGLAS), prioridad (ALTA/MEDIA/BAJA), cantidad_sugerida y consultas_agente, con sus restricciones; se puede ejecutar varias veces
+
+
+corregido: agregar 100 unidades al carrito daba error 500, ahora responde 409 con mensaje claro
+corregido: pagar un pedido ajeno, inexistente o ya pagado daba error 500, ahora responde 404 o 409
+se verifico la concurrencia: si dos personas pagan la ultima unidad al mismo tiempo, una se confirma y la otra queda rechazada por stock
+
+
+el panel del encargado ya no muestra la pantalla de carga en cada clic; actualiza el pedido y refresca en segundo plano
+
+
+nuevas funciones formatearFecha y formatearFechaHora en src/lib/formato.ts: la bd devuelve utc y ahora se muestran en hora de nuestra tiquicia ajua en los modulos donde antes salía de otra forma
+
+
+[agente de ia - nuevo] <- de aquí en adelante es pura IA (tipo la ia hizo los apuntes idk)
+el agente de recomendaciones del admin ahora usa ia real (google gemini) en vez de solo reglas fijas
+las reglas siguen eligiendo los candidatos (productos con 3 unidades o menos, cursos con menos de 50 % de ocupacion); la ia consulta datos con herramientas (ventas, carritos, movimientos, inscripciones, detalle de curso, productos relacionados) y propone prioridad, cantidad sugerida y justificacion
+mecanismos de control: la ia solo puede consultar los candidatos, cada propuesta se valida (id existente, sin duplicados, prioridad valida, cantidad 1-500, motivo 15-400, sin html ni markdown), lo invalido se descarta y se completa con reglas; todo queda pendiente de revision humana
+si la ia no responde (sin clave, sin cuota, error, tiempo agotado) el sistema usa las reglas y lo avisa; cada tarjeta muestra si se genero con ia o con reglas y que consulto el agente
+nuevo asistente de compras para clientes: chat flotante que busca productos y cursos del catalogo y responde con tarjetas que llevan a la ficha
+controles del asistente: solo muestra productos/cursos que devolvieron sus herramientas, el precio sale de la bd, si la ia inventa un precio se reemplaza el texto, limite de 12 mensajes cada 5 min por persona, mensajes de maximo 500 caracteres, solo temas de la tienda; sin ia usa busqueda por palabras clave
+archivos nuevos: src/lib/ia/gemini.ts (cliente y ciclo del agente), src/lib/ia/salida.ts (limpieza y validacion de la salida), src/lib/limite-uso.ts, src/modules/agente-apoyo/ia.ts, modulo src/modules/asistente-compras, ruta /api/asistente, componente src/components/asistente/asistente-chat.tsx
+configuracion: variable GEMINI_API_KEY (y opcional GEMINI_MODELO) en .env; usa nivel de razonamiento bajo para responder mas rapido
+
+
+
+v esto de aquí no, igual toda esta vara no dice nada relevante y es
+pura estetica
+
+nueva pagina 404 personalizada
+nuevas paginas: preguntas frecuentes, politica de privacidad (ley 8968), terminos y condiciones con licencias, y politica de cookies
+aviso de cookies y boton directo a whatsapp (7293-0517); enlaces de ayuda y legales en el footer
+
+
+
+error q paso por ahi para rellenar
+corregido: error "date.now() while prerendering" en iniciar sesion y registro; la validacion de la sesion ahora espera a la solicitud (connection())
+
+
+[pruebas - nuevo] <- IA VOY
+se agregaron pruebas automatizadas: vitest para unitarias e integracion y playwright para funcionales; instrucciones en pruebas/LEEME.md
+unitarias (28): validaciones, reglas de inventario, etl, formato de fechas, respuestas del api, reglas del agente y ciclo del agente con gemini simulado
+integracion (16): rutas del api contra una base de pruebas (.env.test): sesion, permisos, catalogo, inventario, carrito, pagos, concurrencia, academia, pedidos, etl, agente y asistente con gemini simulado
+funcionales (3): inicio de sesion y validacion del registro, inscripcion a un curso y asistente; faltan las de navegacion/404 y compra completa
+defectos encontrados por las pruebas y ya corregidos: pago de pedido ajeno/inexistente/pagado (500), inscripcion a curso inexistente (mensaje incorrecto), el texto de la ia perdia los saltos de parrafo
+
+[pendiente para el equipo]
+documentacion del agente, del etl y tecnica (arquitectura, componentes, modelo de datos), revision arquitectonica y adr-5, evidencias de pruebas, registro de cambios, manual de instalacion y presentacion

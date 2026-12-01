@@ -1,42 +1,85 @@
-import type { ComponentProps, ReactNode } from "react";
+"use client";
+
+import { useId, type ComponentProps, type ReactNode } from "react";
 
 const control =
-  "w-full border border-borde bg-white px-4 py-3 text-sm text-tinta outline-none focus:border-cafe aria-[invalid=true]:border-red-700";
+  "w-full border border-borde bg-white px-4 py-3 text-sm text-tinta focus:border-cafe aria-[invalid=true]:border-error aria-[invalid=true]:bg-error-claro/40";
 
-type Envoltura = { etiqueta: string; error?: string; children: ReactNode };
+type Base = { etiqueta: string; error?: string; ayuda?: string };
 
-function Envoltura({ etiqueta, error, children }: Envoltura) {
+type Envoltura = Base & { idAyuda: string; idError: string; children: ReactNode };
+
+function Envoltura({ etiqueta, error, ayuda, idAyuda, idError, children }: Envoltura) {
   return (
     <label className="flex flex-col gap-2 text-sm text-tinta">
       {etiqueta}
       {children}
-      {error && <span className="text-xs text-red-700">{error}</span>}
+      {ayuda && !error && (
+        <span id={idAyuda} className="text-xs text-gris">
+          {ayuda}
+        </span>
+      )}
+      {error && (
+        <span id={idError} className="flex items-start gap-1.5 text-xs font-medium text-error">
+          <span aria-hidden className="mt-px inline-flex size-3.5 shrink-0 items-center justify-center rounded-full bg-error text-[9px] font-bold text-white">
+            !
+          </span>
+          {error}
+        </span>
+      )}
     </label>
   );
 }
 
-type Base = { etiqueta: string; error?: string };
+function descripcion(error: string | undefined, ayuda: string | undefined, idError: string, idAyuda: string) {
+  if (error) return idError;
+  if (ayuda) return idAyuda;
+  return undefined;
+}
 
-export function Campo({ etiqueta, error, ...props }: Base & ComponentProps<"input">) {
+function useIds() {
+  const id = useId();
+  return { idAyuda: `${id}-ayuda`, idError: `${id}-error` };
+}
+
+export function Campo({ etiqueta, error, ayuda, className = "", ...props }: Base & ComponentProps<"input">) {
+  const ids = useIds();
   return (
-    <Envoltura etiqueta={etiqueta} error={error}>
-      <input className={control} aria-invalid={!!error} {...props} />
+    <Envoltura etiqueta={etiqueta} error={error} ayuda={ayuda} {...ids}>
+      <input
+        className={`${control} ${className}`}
+        aria-invalid={!!error}
+        aria-describedby={descripcion(error, ayuda, ids.idError, ids.idAyuda)}
+        {...props}
+      />
     </Envoltura>
   );
 }
 
-export function AreaTexto({ etiqueta, error, ...props }: Base & ComponentProps<"textarea">) {
+export function AreaTexto({ etiqueta, error, ayuda, className = "", ...props }: Base & ComponentProps<"textarea">) {
+  const ids = useIds();
   return (
-    <Envoltura etiqueta={etiqueta} error={error}>
-      <textarea className={`${control} min-h-24`} aria-invalid={!!error} {...props} />
+    <Envoltura etiqueta={etiqueta} error={error} ayuda={ayuda} {...ids}>
+      <textarea
+        className={`${control} min-h-24 ${className}`}
+        aria-invalid={!!error}
+        aria-describedby={descripcion(error, ayuda, ids.idError, ids.idAyuda)}
+        {...props}
+      />
     </Envoltura>
   );
 }
 
-export function Selector({ etiqueta, error, children, ...props }: Base & ComponentProps<"select">) {
+export function Selector({ etiqueta, error, ayuda, className = "", children, ...props }: Base & ComponentProps<"select">) {
+  const ids = useIds();
   return (
-    <Envoltura etiqueta={etiqueta} error={error}>
-      <select className={control} aria-invalid={!!error} {...props}>
+    <Envoltura etiqueta={etiqueta} error={error} ayuda={ayuda} {...ids}>
+      <select
+        className={`${control} ${className}`}
+        aria-invalid={!!error}
+        aria-describedby={descripcion(error, ayuda, ids.idError, ids.idAyuda)}
+        {...props}
+      >
         {children}
       </select>
     </Envoltura>

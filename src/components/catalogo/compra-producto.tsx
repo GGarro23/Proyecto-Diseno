@@ -52,7 +52,7 @@ export function CompraProducto({
         error
           ? { texto: error, error: true }
           : {
-              texto: "Producto agregado al carrito.",
+              texto: "Producto agregado al carrito. Puedes revisarlo desde el ícono de la bolsa, arriba a la derecha.",
               error: false,
             }
       );
@@ -111,9 +111,9 @@ export function CompraProducto({
       </div>
 
       {mensaje && (
-        <p
+        <p role={mensaje.error ? "alert" : "status"}
           className={`text-sm ${
-            mensaje.error ? "text-red-800" : "text-gris"
+            mensaje.error ? "text-error" : "text-gris"
           }`}
         >
           {mensaje.texto}

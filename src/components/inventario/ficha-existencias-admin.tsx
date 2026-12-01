@@ -62,7 +62,7 @@ export function FichaExistenciasAdmin({
             Última actualización: {formatearFecha(recientes[0]?.fecha)}
           </p>
         </div>
-        <p className="font-serif text-5xl">{producto.existencias}</p>
+        <p className="font-serif text-4xl sm:text-5xl">{producto.existencias}</p>
       </div>
 
       <div>

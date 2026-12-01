@@ -9,6 +9,7 @@ import {
 } from "@/lib/api-ventas";
 
 import { formatearColones } from "@/lib/formato";
+import { EstadoCarga } from "@/components/ui/estado";
 
 type Props = {
   alSeleccionar: (idPedido: number) => void;
@@ -60,15 +61,13 @@ export function SelectorPedidosPendientes({
 
   if (cargando) {
     return (
-      <p className="text-sm text-gris">
-        Consultando pedidos pendientes...
-      </p>
+      <EstadoCarga texto="Consultando pedidos pendientes…" />
     );
   }
 
   if (error) {
     return (
-      <p role="alert" className="text-sm text-red-600">
+      <p role="alert" className="text-sm text-error">
         {error}
       </p>
     );

@@ -36,7 +36,7 @@ export function GaleriaPresentacion({ className = "" }: { className?: string }) 
         />
       ))}
 
-      <div className="absolute bottom-4 right-4 flex gap-2">
+      <div className="absolute bottom-3 right-3 flex gap-0.5">
         {FOTOS.map((foto, indice) => (
           <button
             key={foto.src}
@@ -44,10 +44,15 @@ export function GaleriaPresentacion({ className = "" }: { className?: string }) 
             aria-label={`Ver imagen ${indice + 1} de ${FOTOS.length}`}
             aria-current={indice === actual}
             onClick={() => setActual(indice)}
-            className={`size-2.5 rounded-full transition-colors ${
-              indice === actual ? "bg-papel" : "bg-papel/50 hover:bg-papel/80"
-            }`}
-          />
+            className="group flex size-6 items-center justify-center rounded-full"
+          >
+            <span
+              aria-hidden
+              className={`size-2.5 rounded-full transition-colors ${
+                indice === actual ? "bg-papel" : "bg-papel/50 group-hover:bg-papel/80"
+              }`}
+            />
+          </button>
         ))}
       </div>
     </div>

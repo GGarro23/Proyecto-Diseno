@@ -13,7 +13,7 @@ export default function NoEncontrada() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col items-center gap-8 px-6 py-20 text-center">
       <div className="relative">
-        <span className="font-serif text-[9rem] leading-none text-borde" aria-hidden>
+        <span className="font-serif text-[6rem] leading-none sm:text-[9rem] text-decorativo" aria-hidden>
           404
         </span>
         <span className="absolute -right-6 top-2 font-serif text-6xl text-naranja" aria-hidden>
@@ -22,7 +22,7 @@ export default function NoEncontrada() {
       </div>
       <div className="flex flex-col items-center gap-3">
         <Sobretitulo>Página no encontrada</Sobretitulo>
-        <h1 className="font-serif text-5xl">
+        <h1 className="font-serif text-4xl sm:text-5xl">
           Esta nota se salió del <em className="text-naranja">pentagrama</em>
         </h1>
         <p className="max-w-md text-gris">

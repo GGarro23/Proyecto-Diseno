@@ -6,8 +6,10 @@ import { llamarApi } from "@/lib/api";
 import { PERMISOS, ROLES_INTERNOS, type MatrizPermisos } from "@/modules/autenticacion-usuarios/permisos";
 import type { NombreRol } from "@/modules/autenticacion-usuarios/schema";
 import { usePermisos } from "./permisos";
+import { avisoError, type MensajeAviso } from "@/components/ui/aviso";
+import { EstadoCarga } from "@/components/ui/estado";
 
-export function PermisosSistema({ alAvisar }: { alAvisar: (texto: string) => void }) {
+export function PermisosSistema({ alAvisar }: { alAvisar: (texto: MensajeAviso) => void }) {
   const { dato: guardada, cargando, error, recargar } = usePermisos();
   const [guardando, setGuardando] = useState(false);
   const [borrador, setBorrador] = useState<MatrizPermisos | null>(null);
@@ -27,14 +29,14 @@ export function PermisosSistema({ alAvisar }: { alAvisar: (texto: string) => voi
     setGuardando(true);
     const resultado = await llamarApi<MatrizPermisos>("/api/permisos", "PUT", borrador);
     setGuardando(false);
-    if (!resultado.ok) return alAvisar(resultado.error);
+    if (!resultado.ok) return alAvisar(avisoError(resultado.error));
     setBorrador(null);
     recargar();
     alAvisar("Permisos guardados");
   };
 
-  if (cargando) return <p className="py-12 text-center text-sm text-gris">Cargando permisos…</p>;
-  if (error) return <p className="border border-borde bg-papel p-10 text-center text-red-700">{error}</p>;
+  if (cargando) return <EstadoCarga texto="Cargando permisos…" />;
+  if (error) return <p className="border border-borde bg-papel p-10 text-center text-error">{error}</p>;
 
   return (
     <section className="flex flex-col gap-6 border border-borde bg-papel p-7">

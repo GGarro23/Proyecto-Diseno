@@ -10,8 +10,10 @@ import { llamarApi } from "@/lib/api";
 import type { Cuenta } from "@/modules/autenticacion-usuarios/schema";
 import { useCuentas } from "./cuentas";
 import { FormularioCuentaSistema } from "./formulario-cuenta-sistema";
+import { avisoError, type MensajeAviso } from "@/components/ui/aviso";
+import { EstadoCarga, EstadoVacio } from "@/components/ui/estado";
 
-export function CuentasSistema({ idSolicitante, alAvisar }: { idSolicitante: number; alAvisar: (texto: string) => void }) {
+export function CuentasSistema({ idSolicitante, alAvisar }: { idSolicitante: number; alAvisar: (texto: MensajeAviso) => void }) {
   const { dato: cuentas, cargando, error, recargar } = useCuentas();
   const [busqueda, setBusqueda] = useState("");
   const [panel, setPanel] = useState<{ idUsuario: number | null } | null>(null);
@@ -35,11 +37,11 @@ export function CuentasSistema({ idSolicitante, alAvisar }: { idSolicitante: num
     const resultado = await llamarApi<Cuenta>(`/api/cuentas/${idDesactivar}/desactivacion`, "POST");
     setIdDesactivar(null);
     if (resultado.ok) recargar();
-    alAvisar(resultado.ok ? `Cuenta desactivada: ${resultado.dato.usuario.nombre}` : resultado.error);
+    alAvisar(resultado.ok ? `Cuenta desactivada: ${resultado.dato.usuario.nombre}` : avisoError(resultado.error));
   };
 
-  if (cargando) return <p className="py-12 text-center text-sm text-gris">Cargando cuentas…</p>;
-  if (error) return <p className="border border-borde bg-papel p-10 text-center text-red-700">{error}</p>;
+  if (cargando) return <EstadoCarga texto="Cargando cuentas…" />;
+  if (error) return <p className="border border-borde bg-papel p-10 text-center text-error">{error}</p>;
 
   return (
     <div className="flex flex-col gap-5">
@@ -50,7 +52,7 @@ export function CuentasSistema({ idSolicitante, alAvisar }: { idSolicitante: num
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             placeholder="Buscar por nombre o correo..."
-            className="w-full py-3 text-sm outline-none"
+            className="w-full py-3 text-sm"
           />
         </label>
         <Boton onClick={() => setPanel({ idUsuario: null })} className="rounded-md">Registrar cuenta interna</Boton>
@@ -99,7 +101,7 @@ export function CuentasSistema({ idSolicitante, alAvisar }: { idSolicitante: num
             ))}
           </tbody>
         </table>
-        {visibles.length === 0 && <p className="p-10 text-center text-gris">No hay cuentas que coincidan con la búsqueda.</p>}
+        {visibles.length === 0 && <EstadoVacio titulo="No hay cuentas que coincidan con la búsqueda." detalle="Prueba con otro nombre, correo o rol." />}
       </section>
 
       <PanelLateral

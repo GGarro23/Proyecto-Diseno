@@ -62,7 +62,7 @@ export function FormularioRegistro() {
         error={errores.contrasena}
         onChange={(e) => cambiar("contrasena", e.target.value)}
         autoComplete="new-password"
-        placeholder="Mínimo 8 caracteres, con letras y números"
+        ayuda="Entre 8 y 72 caracteres, con al menos una letra y un número."
         maxLength={72}
       />
       <Campo
@@ -75,7 +75,7 @@ export function FormularioRegistro() {
         maxLength={72}
       />
       <div className="grid gap-5 sm:grid-cols-2">
-        <Campo etiqueta="Teléfono (opcional)" type="tel" inputMode="tel" placeholder="8888-8888" value={datos.telefono} error={errores.telefono} onChange={(e) => cambiar("telefono", e.target.value)} autoComplete="tel" maxLength={16} />
+        <Campo etiqueta="Teléfono (opcional)" ayuda="8 dígitos; puedes incluir +506." type="tel" inputMode="tel" placeholder="8888-8888" value={datos.telefono} error={errores.telefono} onChange={(e) => cambiar("telefono", e.target.value)} autoComplete="tel" maxLength={16} />
         <Selector etiqueta="Provincia (opcional)" value={datos.provincia} error={errores.provincia} onChange={(e) => cambiar("provincia", e.target.value)}>
           <option value="">Sin indicar</option>
           {PROVINCIAS.map((p) => (
@@ -83,8 +83,8 @@ export function FormularioRegistro() {
           ))}
         </Selector>
       </div>
-      {error && <p className="text-sm text-red-800">{error}</p>}
+      {error && <p className="text-sm text-error">{error}</p>}
       <Boton type="submit" disabled={enviando} className="rounded-md">{enviando ? "Creando cuenta…" : "Crear cuenta"}</Boton>
     </form>
   );
-}
+}

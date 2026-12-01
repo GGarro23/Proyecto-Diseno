@@ -8,6 +8,7 @@ import { ProveedorSesion } from "@/components/sesion/proveedor-sesion";
 import { PiePagina } from "@/components/layout/footer";
 import { BotonWhatsapp } from "@/components/layout/boton-whatsapp";
 import { AvisoCookies } from "@/components/ayuda/aviso-cookies";
+import { AsistenteChat } from "@/components/asistente/asistente-chat";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
@@ -28,6 +29,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="es" className={`${cormorant.variable} ${inter.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
         
+<a href="#contenido" className="sr-only z-[60] bg-cafe-oscuro px-4 py-3 text-sm font-semibold text-papel focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+  Saltar al contenido
+</a>
 <ProveedorSesion>
   <ProveedorCarrito>
     <Suspense
@@ -38,8 +42,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <Encabezado />
     </Suspense>
 
-    <main className="flex-1">{children}</main>
+    <main id="contenido" tabIndex={-1} className="flex-1 focus:outline-none">{children}</main>
     <PiePagina />
+    <Suspense fallback={null}>
+      <AsistenteChat />
+    </Suspense>
     <BotonWhatsapp />
     <AvisoCookies />
   </ProveedorCarrito>
@@ -48,4 +55,4 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </body>
     </html>
   );
-}
+}

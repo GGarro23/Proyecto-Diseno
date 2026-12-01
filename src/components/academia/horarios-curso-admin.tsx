@@ -121,7 +121,7 @@ function FormularioHorario({
         <Campo etiqueta="Inicio" type="time" min="06:00" max="22:00" value={datos.horaInicio} onChange={(e) => setDatos({ ...datos, horaInicio: e.target.value })} />
         <Campo etiqueta="Fin" type="time" min="06:00" max="22:00" value={datos.horaFin} onChange={(e) => setDatos({ ...datos, horaFin: e.target.value })} />
       </div>
-      {error && <p className="text-sm text-red-700">{error}</p>}
+      {error && <p className="text-sm text-error">{error}</p>}
       <div className="flex justify-end gap-3">
         {alCancelar && <Boton type="button" variante="secundario" onClick={alCancelar} className="rounded-md">Cancelar</Boton>}
         <Boton type="submit" disabled={procesando} className="rounded-md">{procesando ? "Guardando..." : textoBoton}</Boton>
