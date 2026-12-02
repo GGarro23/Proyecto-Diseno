@@ -9,6 +9,7 @@ import type {
   EstadoSolicitudCorreo,
 } from "./repository";
 
+// Validar identificadores.
 function validarId(id: number): void {
   if (!Number.isSafeInteger(id) || id <= 0) {
     throw new ErrorApi(
@@ -18,6 +19,8 @@ function validarId(id: number): void {
   }
 }
 
+// Escapar texto dinámico para insertarlo de forma
+// segura dentro del HTML del correo.
 function escaparHtml(valor: string): string {
   return valor.replace(/[&<>"']/g, (caracter) => {
     const reemplazos: Record<string, string> = {
@@ -32,6 +35,13 @@ function escaparHtml(valor: string): string {
   });
 }
 
+/**
+ * Plantilla visual reutilizable para las notificaciones
+ * por correo de Intervallum.
+ *
+ * Se utilizan estilos en línea para mejorar la
+ * compatibilidad con Gmail y otros clientes de correo.
+ */
 function plantillaCorreo(params: {
   titulo: string;
   mensaje: string;
@@ -216,6 +226,9 @@ function plantillaCorreo(params: {
   `;
 }
 
+/**
+ * Consultar las notificaciones del usuario autenticado.
+ */
 export async function consultarMisNotificaciones() {
   const sesion = await requerirSesion();
 
@@ -224,6 +237,13 @@ export async function consultarMisNotificaciones() {
   );
 }
 
+/**
+ * Registrar internamente una solicitud de notificación.
+ *
+ * Esta función no envía un correo por sí misma.
+ * No debe exponerse como una API pública que permita
+ * registrar notificaciones arbitrarias.
+ */
 export async function registrarEventoNotificacion(
   idUsuario: number,
   tipoEvento: TipoEventoCorreo,
@@ -282,6 +302,12 @@ export async function registrarEventoNotificacion(
   );
 }
 
+/**
+ * Consultar las notificaciones relacionadas con un pedido.
+ *
+ * Verifica primero que el usuario tenga permiso
+ * para consultar ese pedido.
+ */
 export async function consultarNotificacionesPedido(
   idPedido: number
 ) {
@@ -296,6 +322,12 @@ export async function consultarNotificacionesPedido(
   return repositorio.obtenerNotificacionesPedido(idPedido);
 }
 
+/**
+ * Preparar una notificación de compra confirmada.
+ *
+ * Devuelve tanto el contenido de texto plano como
+ * su representación HTML.
+ */
 export async function prepararNotificacionCompra(
   idPedido: number
 ) {
@@ -332,6 +364,10 @@ export async function prepararNotificacionCompra(
   };
 }
 
+/**
+ * Preparar una notificación cuando cambia
+ * el estado operativo de un pedido.
+ */
 export async function prepararNotificacionEstadoPedido(
   idPedido: number
 ) {
@@ -390,6 +426,52 @@ export async function prepararNotificacionEstadoPedido(
       etiquetaDetalle: "Número de pedido",
       valorDetalle: `#${idPedido}`,
       estado,
+    }),
+  };
+}
+
+/**
+ * Prepara la notificación de inscripción confirmada.
+ *
+ * Recupera los datos desde PostgreSQL y genera
+ * el mensaje en texto plano y HTML.
+ *
+ * Esta función no envía el correo directamente.
+ */
+export async function prepararNotificacionInscripcion(
+  idInscripcion: number
+) {
+  validarId(idInscripcion);
+
+  const datos =
+    await repositorio.obtenerDestinatarioInscripcion(
+      idInscripcion
+    );
+
+  if (!datos) {
+    throw new ErrorApi(
+      404,
+      "No se encontró una inscripción confirmada."
+    );
+  }
+
+  const mensaje =
+    `Tu inscripción en el curso "${datos.nombreCurso}" ` +
+    "ha sido confirmada correctamente.";
+
+  return {
+    idUsuario: datos.idUsuario,
+    idInscripcion,
+    tipoEvento: "INSCRIPCION_CONFIRMADA" as const,
+    destinatario: datos.correo,
+    asunto: `Confirmación de inscripción - ${datos.nombreCurso}`,
+    mensaje,
+    html: plantillaCorreo({
+      titulo: "¡Inscripción confirmada!",
+      mensaje,
+      etiquetaDetalle: "Curso inscrito",
+      valorDetalle: datos.nombreCurso,
+      estado: "Inscripción confirmada",
     }),
   };
 }

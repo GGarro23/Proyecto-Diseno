@@ -125,3 +125,34 @@ export async function obtenerDestinatarioPedido(
 
   return filas[0] ?? null;
 }
+
+
+export async function obtenerDestinatarioInscripcion(
+  idInscripcion: number
+) {
+  const filas = await consulta<{
+    idUsuario: number;
+    correo: string;
+    nombreEstudiante: string;
+    nombreCurso: string;
+    idCurso: number;
+  }>(
+    `SELECT
+       u.id_usuario AS "idUsuario",
+       u.correo,
+       u.nombre AS "nombreEstudiante",
+       c.nombre AS "nombreCurso",
+       c.id_curso AS "idCurso"
+     FROM inscripcion i
+     INNER JOIN usuario u
+       ON u.id_usuario = i.id_usuario
+     INNER JOIN curso c
+       ON c.id_curso = i.id_curso
+     WHERE i.id_inscripcion = $1
+       AND i.estado = 'CONFIRMADA'`,
+    [idInscripcion]
+  );
+
+  return filas[0] ?? null;
+}
+
