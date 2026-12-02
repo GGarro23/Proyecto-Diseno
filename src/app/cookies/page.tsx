@@ -28,6 +28,7 @@ export default function Cookies() {
   return (
     <Documento
       ruta="/cookies"
+      sobretitulo="Información legal"
       titulo="Política de"
       destacado="cookies"
       actualizado="27 de noviembre de 2026"

@@ -279,7 +279,7 @@ function Destacados({
             Todavía no hay productos disponibles.
           </p>
         ) : (
-          <Carrusel total={activos.length}>
+          <Carrusel>
             {activos.map((producto) => (
               <TarjetaProducto
                 key={producto.idProducto}
