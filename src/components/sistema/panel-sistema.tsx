@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { Aviso } from "@/components/ui/aviso";
+import { Aviso, type MensajeAviso } from "@/components/ui/aviso";
 import { Sobretitulo } from "@/components/ui/textos";
 import type { Sesion } from "@/modules/autenticacion-usuarios/schema";
 import { CuentasSistema } from "./cuentas-sistema";
@@ -11,14 +11,14 @@ const VISTAS = ["Cuentas", "Roles y permisos"] as const;
 
 export function PanelSistema({ sesion }: { sesion: Sesion }) {
   const [vista, setVista] = useState<(typeof VISTAS)[number]>("Cuentas");
-  const [aviso, setAviso] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<MensajeAviso | null>(null);
   const cerrarAviso = useCallback(() => setAviso(null), []);
 
   return (
     <div className="flex flex-col gap-8">
       <div>
         <Sobretitulo>Administración del sistema</Sobretitulo>
-        <h1 className="mt-3 font-serif text-5xl">
+        <h1 className="mt-3 font-serif text-4xl sm:text-5xl">
           {vista === "Cuentas" ? (
             <>
               Cuentas de <em className="text-naranja">usuario</em>
@@ -53,4 +53,4 @@ export function PanelSistema({ sesion }: { sesion: Sesion }) {
       <Aviso texto={aviso} alCerrar={cerrarAviso} />
     </div>
   );
-}
+}

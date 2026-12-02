@@ -1,4 +1,6 @@
 import { consulta, transaccion } from "@/lib/db";
+import { CANTIDAD_MAXIMA_LINEA } from "./validaciones";
+import { ErrorDominio } from "@/lib/errores";
 
 export async function obtenerCarrito(idUsuario: number) {
   const filas = await consulta<{
@@ -47,7 +49,7 @@ export async function agregarProductoCarrito(
   cantidad: number
 ) {
   if (!Number.isSafeInteger(cantidad) || cantidad <= 0) {
-    throw new Error("La cantidad debe ser un entero positivo");
+    throw new ErrorDominio("CANTIDAD_INVALIDA");
   }
 
   return transaccion(async (cliente) => {
@@ -74,7 +76,7 @@ export async function agregarProductoCarrito(
     );
 
     if (!producto.rows[0] || !producto.rows[0].activo) {
-      throw new Error("El producto no está disponible");
+      throw new ErrorDominio("PRODUCTO_NO_DISPONIBLE");
     }
 
     const resultado = await cliente.query(
@@ -90,8 +92,12 @@ export async function agregarProductoCarrito(
 
     const nuevaCantidad = Number(resultado.rows[0].cantidad);
 
+    if (nuevaCantidad > CANTIDAD_MAXIMA_LINEA) {
+      throw new ErrorDominio("CANTIDAD_MAXIMA");
+    }
+
     if (nuevaCantidad > producto.rows[0].existencias) {
-      throw new Error("No hay existencias suficientes");
+      throw new ErrorDominio("SIN_EXISTENCIAS");
     }
 
     return {
@@ -108,7 +114,7 @@ export async function actualizarCantidadCarrito(
   cantidad: number
 ) {
   if (!Number.isSafeInteger(cantidad) || cantidad <= 0) {
-    throw new Error("La cantidad debe ser un entero positivo");
+    throw new ErrorDominio("CANTIDAD_INVALIDA");
   }
 
   return transaccion(async (cliente) => {
@@ -119,7 +125,7 @@ export async function actualizarCantidadCarrito(
     );
 
     if (!carrito.rows[0]) {
-      throw new Error("Carrito no encontrado");
+      throw new ErrorDominio("CARRITO_NO_ENCONTRADO");
     }
 
     const producto = await cliente.query<{
@@ -132,11 +138,15 @@ export async function actualizarCantidadCarrito(
     );
 
     if (!producto.rows[0] || !producto.rows[0].activo) {
-      throw new Error("El producto no está disponible");
+      throw new ErrorDominio("PRODUCTO_NO_DISPONIBLE");
+    }
+
+    if (cantidad > CANTIDAD_MAXIMA_LINEA) {
+      throw new ErrorDominio("CANTIDAD_MAXIMA");
     }
 
     if (cantidad > producto.rows[0].existencias) {
-      throw new Error("No hay existencias suficientes");
+      throw new ErrorDominio("SIN_EXISTENCIAS");
     }
 
     const resultado = await cliente.query(
@@ -148,7 +158,7 @@ export async function actualizarCantidadCarrito(
     );
 
     if (resultado.rowCount === 0) {
-      throw new Error("El producto no está en el carrito");
+      throw new ErrorDominio("PRODUCTO_NO_EN_CARRITO");
     }
 
     return { idProducto, cantidad };
@@ -171,7 +181,7 @@ export async function eliminarProductoCarrito(
     );
 
     if (!carrito.rows[0]) {
-      throw new Error("Carrito no encontrado");
+      throw new ErrorDominio("CARRITO_NO_ENCONTRADO");
     }
 
     const resultado = await cliente.query(
@@ -183,7 +193,7 @@ export async function eliminarProductoCarrito(
     );
 
     if (resultado.rowCount === 0) {
-      throw new Error("El producto no está en el carrito");
+      throw new ErrorDominio("PRODUCTO_NO_EN_CARRITO");
     }
 
     return {
@@ -236,4 +246,12 @@ export async function simularPagoPedido(
   );
 
   return resultado[0];
+}
+
+export async function estadoPagoPedido(idUsuario: number, idPedido: number): Promise<string | null> {
+  const filas = await consulta<{ estadoPago: string }>(
+    `SELECT estado_pago AS "estadoPago" FROM pedido WHERE id_pedido = $1 AND id_usuario = $2`,
+    [idPedido, idUsuario]
+  );
+  return filas[0]?.estadoPago ?? null;
 }

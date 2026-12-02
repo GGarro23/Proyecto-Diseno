@@ -59,6 +59,8 @@ Las rutas de `src/app/api/` reciben las solicitudes y llaman al servicio corresp
 | `SMTP_USUARIO` | Para correos | Cuenta que envía los correos. |
 | `SMTP_CLAVE` | Para correos | Contraseña de aplicación de esa cuenta. |
 | `CORREO_REMITENTE` | Para correos | Remitente que verá el destinatario. |
+| `GEMINI_API_KEY` | Para la IA | Clave de la API de Gemini (Google AI Studio). Sin ella, el agente y el asistente usan solo reglas. |
+| `GEMINI_MODELO` | No | Modelo de Gemini. Por defecto `gemini-flash-latest`. |
 
 Ejemplo:
 
@@ -70,6 +72,7 @@ SMTP_PORT=465
 SMTP_USUARIO=correo@gmail.com
 SMTP_CLAVE=contrasena-de-aplicacion
 CORREO_REMITENTE=Intervallum <correo@gmail.com>
+GEMINI_API_KEY=clave-de-google-ai-studio
 ```
 
 Para generar `SESION_SECRETO`:
@@ -78,7 +81,7 @@ Para generar `SESION_SECRETO`:
 node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 ```
 
-El archivo `.env` no se sube al repositorio y sus variables no deben llevar el prefijo `NEXT_PUBLIC_`. Si faltan las variables SMTP, el sistema funciona igual y registra el correo como no enviado.
+El archivo `.env` no se sube al repositorio y sus variables no deben llevar el prefijo `NEXT_PUBLIC_`. Si faltan las variables SMTP, el sistema funciona igual y registra el correo como no enviado. Si falta `GEMINI_API_KEY`, el agente de recomendaciones y el asistente de compras funcionan con reglas, sin IA.
 
 ## Base de datos
 
@@ -94,8 +97,10 @@ Los scripts están en `DataBase/` y se ejecutan en orden:
 | `12_ajustes_frontend.sql` | Teléfono, provincia y fecha de registro del usuario |
 | `13_datos_prueba.sql` | Usuarios, roles, permisos, inscripciones, asistencias, pedidos y recomendaciones de prueba |
 | `14_vaciar_carrito_al_crear_pedido.sql` | Vacía el carrito al registrar un pedido |
+| `15_categorias_y_validaciones.sql` | Descripción y símbolo de las categorías, normalización de correos y teléfonos, y restricciones de validación |
+| `16_agente_ia.sql` | Origen, prioridad, cantidad sugerida y consultas del agente en las recomendaciones |
 
-En Supabase, ejecutar del `01` al `14` en el SQL Editor y activar RLS en las tablas para bloquear el acceso directo desde la API pública de Supabase. Más detalle en `DataBase/README.md`.
+En Supabase, ejecutar del `01` al `15` en el SQL Editor y activar RLS en las tablas para bloquear el acceso directo desde la API pública de Supabase. Más detalle en `DataBase/README.md`.
 
 ## Cuentas de prueba
 

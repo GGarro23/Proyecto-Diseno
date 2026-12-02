@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { useSesion } from "@/components/sesion/proveedor-sesion";
-import { Aviso } from "@/components/ui/aviso";
+import { Aviso, avisoError, type MensajeAviso } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
 import { Modal } from "@/components/ui/modal";
 import { PanelLateral } from "@/components/ui/panel-lateral";
@@ -15,6 +15,7 @@ import { FormularioProductoAdmin } from "./formulario-producto-admin";
 import { HistorialMovimientosAdmin } from "./historial-movimientos-admin";
 import { TablaExistenciasAdmin, type AccionProducto } from "./tabla-existencias-admin";
 import { useInventario } from "./inventario";
+import { EstadoCarga } from "@/components/ui/estado";
 
 const VISTAS = ["Existencias", "Historial de movimientos", "Categorías"] as const;
 
@@ -27,7 +28,7 @@ export function InventarioAdmin() {
   const [panel, setPanel] = useState<Panel | null>(null);
   const [idDesactivar, setIdDesactivar] = useState<number | null>(null);
   const [desactivando, setDesactivando] = useState(false);
-  const [aviso, setAviso] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<MensajeAviso | null>(null);
   const cerrarAviso = useCallback(() => setAviso(null), []);
 
   if (!sesion) return null;
@@ -62,14 +63,14 @@ export function InventarioAdmin() {
       });
       const resultado = await respuesta.json();
       if (!respuesta.ok || !resultado.ok) {
-        setAviso(resultado.error ?? "No se pudo desactivar el producto.");
+        setAviso(avisoError(resultado.error ?? "No se pudo desactivar el producto."));
         return;
       }
       setIdDesactivar(null);
       setAviso(`Producto desactivado: ${resultado.dato.nombre}`);
       await recargar();
     } catch {
-      setAviso("No se pudo conectar con el servidor.");
+      setAviso(avisoError("No se pudo conectar con el servidor. Revisa tu conexión e intenta de nuevo."));
     } finally {
       setDesactivando(false);
     }
@@ -86,19 +87,17 @@ export function InventarioAdmin() {
     <div className="flex flex-col gap-8">
       <div>
         <Sobretitulo>Administración · Inventario</Sobretitulo>
-        <h1 className="mt-3 font-serif text-5xl">
+        <h1 className="mt-3 font-serif text-4xl sm:text-5xl">
           Gestión de <em className="text-naranja">inventario</em>
         </h1>
         <p className="mt-2 text-gris">Controla las existencias y movimientos de tus productos musicales.</p>
       </div>
     {cargando && (
-      <p className="text-sm text-gris">
-        Cargando inventario desde PostgreSQL...
-      </p>
+      <EstadoCarga texto="Cargando inventario…" />
     )}
 
     {error && (
-      <p role="alert" className="text-sm text-red-700">
+      <p role="alert" className="text-sm text-error">
         {error}
       </p>
     )}
@@ -115,8 +114,8 @@ export function InventarioAdmin() {
           ))}
         </div>
         <div className="flex gap-3">
-          <Boton variante="secundario" onClick={() => setPanel({ clase: "producto", idProducto: null })}>Registrar producto</Boton>
-          <Boton onClick={() => setPanel({ clase: "entrada", idProducto: null })}>Registrar entrada</Boton>
+          <Boton variante="secundario" onClick={() => setPanel({ clase: "producto", idProducto: null })} className="rounded-md">Registrar producto</Boton>
+          <Boton onClick={() => setPanel({ clase: "entrada", idProducto: null })} className="rounded-md">Registrar entrada</Boton>
         </div>
       </div>
 
@@ -158,7 +157,7 @@ export function InventarioAdmin() {
           />
         )}
         {panel?.clase === "producto" && (
-          <FormularioProductoAdmin producto={productoPanel} categorias={categorias} alTerminar={terminar} alCancelar={() => setPanel(null)} />
+          <FormularioProductoAdmin producto={productoPanel} productos={productos} categorias={categorias} alTerminar={terminar} alCancelar={() => setPanel(null)} />
         )}
       </PanelLateral>
 
@@ -168,8 +167,8 @@ export function InventarioAdmin() {
           No se podrá agregar a nuevas compras. Sus movimientos y los pedidos donde aparece se conservan.
         </p>
         <div className="mt-8 flex justify-end gap-3">
-          <Boton variante="secundario" onClick={() => setIdDesactivar(null)}>Cancelar</Boton>
-          <Boton onClick={confirmarDesactivar} disabled={desactivando}>{desactivando ? "Desactivando..." : "Desactivar"}</Boton>
+          <Boton variante="secundario" onClick={() => setIdDesactivar(null)} className="rounded-md">Cancelar</Boton>
+          <Boton onClick={confirmarDesactivar} disabled={desactivando} className="rounded-md">{desactivando ? "Desactivando..." : "Desactivar"}</Boton>
         </div>
       </Modal>
 
@@ -186,4 +185,4 @@ function Indicador({ titulo, valor, detalle }: { titulo: string; valor: number; 
       <p className="mt-2 text-xs text-gris">{detalle}</p>
     </div>
   );
-}
+}

@@ -8,9 +8,15 @@
   --color-naranja: #b8501a;
   --color-naranja-oscuro: #96410f;
   --color-naranja-claro: #fbeadf;
+  --color-naranja-suave: #e8895a;
+  --color-decorativo: #9c8c7f;
   --color-tinta: #231f1b;
   --color-gris: #6f655c;
   --color-borde: #ebe5dc;
+  --color-error: #b42318;
+  --color-error-claro: #fdecea;
+  --color-exito: #1f6b3a;
+  --color-exito-claro: #e8f3ec;
 }
 
 @theme inline {
@@ -22,4 +28,17 @@ body {
   background: var(--color-crema);
   color: var(--color-tinta);
   font-family: var(--font-sans);
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-naranja);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

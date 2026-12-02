@@ -6,7 +6,7 @@ import { AreaTexto, Campo } from "@/components/ui/campo";
 import { Icono } from "@/components/ui/icono";
 import { cambioEnExistencias } from "@/modules/catalogo-inventario/reglas";
 import type { Producto } from "@/modules/catalogo-inventario/schema";
-import { validarAjuste, validarCantidad } from "@/modules/catalogo-inventario/validaciones";
+import { LIMITES_CATALOGO, validarAjuste, validarCantidad } from "@/modules/catalogo-inventario/validaciones";
 
 type TipoAjuste = "Ajuste positivo" | "Ajuste negativo";
 
@@ -55,9 +55,14 @@ const enviar = async (e: FormEvent) => {
     return;
   }
 
+  const errorTope =
+    !validarCantidad(cantidad) && producto.existencias + Number(cantidad) > LIMITES_CATALOGO.existenciasMaximas
+      ? `Las existencias no pueden superar ${LIMITES_CATALOGO.existenciasMaximas.toLocaleString("es-CR")} unidades.`
+      : undefined;
+
   const nuevos =
     clase === "entrada"
-      ? { cantidad: validarCantidad(cantidad) }
+      ? { cantidad: validarCantidad(cantidad) ?? errorTope }
       : validarAjuste(
           producto.existencias,
           tipo,
@@ -133,14 +138,14 @@ const enviar = async (e: FormEvent) => {
               onChange={(e) => setBusqueda(e.target.value)}
               placeholder="Buscar producto..."
               aria-label="Buscar producto"
-              className="w-full py-3 text-sm outline-none"
+              className="w-full py-3 text-sm"
             />
           </label>
           <select
             value={idProducto}
             onChange={(e) => setIdProducto(e.target.value)}
             aria-label="Producto"
-            className="w-full border border-borde bg-white px-4 py-3 text-sm outline-none focus:border-cafe"
+            className="w-full border border-borde bg-white px-4 py-3 text-sm focus:border-cafe"
           >
             {opciones.map((p) => (
               <option key={p.idProducto} value={p.idProducto}>
@@ -181,9 +186,14 @@ const enviar = async (e: FormEvent) => {
         etiqueta="Cantidad"
         type="number"
         min={1}
+        max={LIMITES_CATALOGO.cantidadMovimiento}
         step={1}
+        inputMode="numeric"
         value={cantidad}
-        onChange={(e) => setCantidad(e.target.value)}
+        onChange={(e) => {
+          setCantidad(e.target.value);
+          setErrores((actuales) => ({ ...actuales, cantidad: undefined }));
+        }}
         error={errores.cantidad}
       />
 
@@ -192,12 +202,16 @@ const enviar = async (e: FormEvent) => {
           etiqueta="Motivo del ajuste"
           placeholder="Ej. Producto dañado durante traslado"
           value={motivo}
-          onChange={(e) => setMotivo(e.target.value)}
+          onChange={(e) => {
+            setMotivo(e.target.value);
+            setErrores((actuales) => ({ ...actuales, motivo: undefined }));
+          }}
           error={errores.motivo}
+          maxLength={LIMITES_CATALOGO.motivo}
         />
       )}
 
-      <div className={`flex items-center justify-between border-l-4 p-5 ${resultante < 0 ? "border-red-700 bg-red-50" : "border-cafe bg-crema"}`}>
+      <div className={`flex items-center justify-between border-l-4 p-5 ${resultante < 0 ? "border-error bg-error-claro" : "border-cafe bg-crema"}`}>
         <div>
           <p className="text-xs uppercase tracking-wider text-gris">Existencias resultantes</p>
           <p className="mt-1 text-sm">
@@ -208,11 +222,11 @@ const enviar = async (e: FormEvent) => {
         <p className="font-serif text-4xl">{resultante}</p>
       </div>
 
-      {errores.general && <p className="text-sm text-red-700">{errores.general}</p>}
+      {errores.general && <p className="text-sm text-error">{errores.general}</p>}
 
       <div className="flex justify-end gap-3">
-        <Boton type="button" variante="secundario" onClick={alCancelar}>Cancelar</Boton>
-        <Boton type="submit" disabled={procesando}>{procesando ? "Guardando..." : clase === "entrada" ? "Confirmar entrada" : "Confirmar ajuste"}</Boton>
+        <Boton type="button" variante="secundario" onClick={alCancelar} className="rounded-md">Cancelar</Boton>
+        <Boton type="submit" disabled={procesando} className="rounded-md">{procesando ? "Guardando..." : clase === "entrada" ? "Confirmar entrada" : "Confirmar ajuste"}</Boton>
       </div>
     </form>
   );
@@ -225,4 +239,4 @@ function Dato({ titulo, valor }: { titulo: string; valor: string }) {
       <p className="mt-2 font-serif text-2xl">{valor}</p>
     </div>
   );
-}
+}

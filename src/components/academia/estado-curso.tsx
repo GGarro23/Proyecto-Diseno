@@ -31,7 +31,7 @@ export function EstadoCurso({
     >
       <span
         className={`size-2 rounded-full ${
-          disponible ? "bg-emerald-600" : "bg-red-700"
+          disponible ? "bg-exito" : "bg-error"
         }`}
       />
       {texto}

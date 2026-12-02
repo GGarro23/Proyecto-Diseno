@@ -77,9 +77,9 @@ export function AccionesProducto({
       </div>
 
       {mensaje && (
-        <p
+        <p role={mensaje.error ? "alert" : "status"}
           className={`text-xs ${
-            mensaje.error ? "text-red-800" : "text-gris"
+            mensaje.error ? "text-error" : "text-gris"
           }`}
         >
           {mensaje.texto}

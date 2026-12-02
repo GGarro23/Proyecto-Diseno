@@ -6,6 +6,8 @@ import { useState } from "react";
 import { useCarrito } from "@/components/carrito/proveedor-carrito";
 import { Icono } from "@/components/ui/icono";
 import { formatearColones } from "@/lib/formato";
+import { CANTIDAD_MAXIMA_LINEA } from "@/modules/ventas-pagos/validaciones";
+import { EstadoCarga } from "@/components/ui/estado";
 
 export function RevisionCompra() {
   const {
@@ -77,9 +79,7 @@ export function RevisionCompra() {
 
   if (cargando) {
     return (
-      <p className="py-8 text-sm text-gris">
-        Cargando productos del carrito...
-      </p>
+      <EstadoCarga texto="Cargando productos del carrito…" />
     );
   }
 
@@ -102,7 +102,7 @@ export function RevisionCompra() {
             key={linea.idProducto}
             className="flex flex-wrap items-center gap-5 border-b border-borde py-5 first:pt-0"
           >
-            <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <div className="flex min-w-0 flex-1 basis-48 flex-col gap-2">
               <span className="text-xs uppercase tracking-[0.2em] text-naranja">
                 Producto N.º {linea.idProducto}
               </span>
@@ -124,7 +124,7 @@ export function RevisionCompra() {
                   void quitar(linea.idProducto)
                 }
                 disabled={estaProcesando}
-                className="self-start text-xs text-red-800 hover:underline disabled:opacity-50"
+                className="self-start text-xs text-error hover:underline disabled:opacity-50"
               >
                 {procesando === linea.idProducto
                   ? "Procesando..."
@@ -134,7 +134,7 @@ export function RevisionCompra() {
               {errores[linea.idProducto] && (
                 <span
                   role="alert"
-                  className="text-xs text-red-800"
+                  className="text-xs text-error"
                 >
                   {errores[linea.idProducto]}
                 </span>
@@ -172,7 +172,7 @@ export function RevisionCompra() {
                     linea.cantidad + 1
                   )
                 }
-                disabled={estaProcesando}
+                disabled={estaProcesando || linea.cantidad >= CANTIDAD_MAXIMA_LINEA}
                 aria-label={`Agregar una unidad de ${linea.nombre}`}
                 className="px-3 py-2 disabled:text-borde"
               >
@@ -180,7 +180,7 @@ export function RevisionCompra() {
               </button>
             </div>
 
-            <span className="w-28 text-right font-serif text-xl">
+            <span className="ml-auto w-28 text-right font-serif text-xl">
               {formatearColones(
                 Number(linea.precio) *
                   linea.cantidad

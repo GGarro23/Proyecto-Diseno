@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { TarjetaCurso } from "@/components/academia/tarjeta-curso";
-import { Sobretitulo } from "@/components/ui/textos";
-import { obtenerOfertaAcademica } from "@/modules/academia/consultas";
+import { obtenerOfertaAcademica } from "@/modules/academia/service";
+import { EstadoCarga } from "@/components/ui/estado";
 
 async function OfertaDesdeBD() {
   const cursos = await obtenerOfertaAcademica();
@@ -25,11 +25,8 @@ export default function Academia() {
   return (
     <div className="mx-auto max-w-6xl px-6 py-12">
       <div className="mb-10 text-center">
-        <Sobretitulo>
-          Academia Intervallum
-        </Sobretitulo>
 
-        <h1 className="mt-3 font-serif text-5xl">
+        <h1 className="mt-3 font-serif text-4xl sm:text-5xl">
           Tu música merece{" "}
           <em className="text-naranja">
             tiempo y guía
@@ -44,9 +41,7 @@ export default function Academia() {
 
       <Suspense
         fallback={
-          <p className="text-center text-gris">
-            Cargando oferta académica...
-          </p>
+          <EstadoCarga texto="Cargando oferta académica…" />
         }
       >
         <OfertaDesdeBD />

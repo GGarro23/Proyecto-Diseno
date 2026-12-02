@@ -6,13 +6,15 @@ import { Icono } from "@/components/ui/icono";
 import { estadoExistencias, type EstadoExistencias } from "@/modules/catalogo-inventario/reglas";
 import type { Categoria, MovimientoInventario, Producto } from "@/modules/catalogo-inventario/schema";
 import { EstadoProductoAdmin } from "./estado-producto-admin";
+import { formatearFecha } from "@/lib/formato";
+import { EstadoVacio } from "@/components/ui/estado";
 
 export type AccionProducto = "ficha" | "entrada" | "ajuste" | "editar" | "desactivar";
 
 const ESTADOS: EstadoExistencias[] = ["Disponible", "Existencias bajas", "Agotado", "Inactivo"];
 const ORDENES = ["Nombre", "Menos existencias", "Más existencias"] as const;
 
-const filtro = "border border-borde bg-white px-3 py-3 text-sm text-tinta outline-none focus:border-cafe";
+const filtro = "border border-borde bg-white px-3 py-3 text-sm text-tinta focus:border-cafe";
 
 export function TablaExistenciasAdmin({
   productos,
@@ -66,7 +68,7 @@ export function TablaExistenciasAdmin({
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             placeholder="Buscar por nombre o código..."
-            className="w-full py-3 text-sm outline-none"
+            className="w-full py-3 text-sm"
           />
         </label>
         <select value={idCategoria} onChange={(e) => setIdCategoria(e.target.value)} className={filtro} aria-label="Categoría">
@@ -89,7 +91,7 @@ export function TablaExistenciasAdmin({
       </div>
 
       {visibles.length === 0 ? (
-        <p className="p-10 text-center text-gris">No hay productos que coincidan con la búsqueda.</p>
+        <EstadoVacio titulo="No hay productos que coincidan con la búsqueda." detalle="Prueba con otro nombre o código, o cambia el filtro." />
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -119,7 +121,7 @@ export function TablaExistenciasAdmin({
                   <td className="px-5 py-3">
                     <EstadoProductoAdmin producto={p} />
                   </td>
-                  <td className="px-5 py-3 text-gris">{ultimaActualizacion(p.idProducto)?.slice(0, 10) ?? "—"}</td>
+                  <td className="px-5 py-3 text-gris">{formatearFecha(ultimaActualizacion(p.idProducto))}</td>
                   <td className="px-5 py-3 text-right">
                     <button
                       aria-label={`Acciones de ${p.nombre}`}
@@ -166,4 +168,4 @@ function OpcionMenu({ texto, alElegir }: { texto: string; alElegir: () => void }
       {texto}
     </button>
   );
-}
+}

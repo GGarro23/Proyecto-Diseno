@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { Aviso } from "@/components/ui/aviso";
+import { Aviso, type MensajeAviso } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
 import { PanelLateral } from "@/components/ui/panel-lateral";
 import { Sobretitulo } from "@/components/ui/textos";
@@ -10,13 +10,14 @@ import { FormularioCursoAdmin } from "./formulario-curso-admin";
 import { HorariosCursoAdmin } from "./horarios-curso-admin";
 import { useOferta } from "./oferta";
 import { ProfesorCursoAdmin } from "./profesor-curso-admin";
+import { EstadoCarga } from "@/components/ui/estado";
 
 type Panel = { clase: "curso" | "horarios" | "profesor"; idCurso: number | null };
 
 export function OfertaAdmin() {
   const { cursos, horarios, cuposDisponibles, nombresProfesores, cargando, error, recargar } = useOferta();
   const [panel, setPanel] = useState<Panel | null>(null);
-  const [aviso, setAviso] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<MensajeAviso | null>(null);
   const cerrarAviso = useCallback(() => setAviso(null), []);
 
   const cursoPanel = cursos.find((c) => c.idCurso === panel?.idCurso) ?? null;
@@ -40,7 +41,7 @@ export function OfertaAdmin() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <Sobretitulo>Administración · Academia</Sobretitulo>
-          <h1 className="mt-3 font-serif text-5xl">
+          <h1 className="mt-3 font-serif text-4xl sm:text-5xl">
             Oferta <em className="text-naranja">académica</em>
           </h1>
           <p className="mt-2 text-gris">
@@ -48,11 +49,11 @@ export function OfertaAdmin() {
             {sinProfesor > 0 && ` · ${sinProfesor} sin profesor`}
           </p>
         </div>
-        <Boton onClick={() => setPanel({ clase: "curso", idCurso: null })}>Registrar curso</Boton>
+        <Boton onClick={() => setPanel({ clase: "curso", idCurso: null })} className="rounded-md">Registrar curso</Boton>
       </div>
 
-      {cargando && <p className="text-sm text-gris">Cargando cursos desde PostgreSQL...</p>}
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      {cargando && <EstadoCarga texto="Cargando cursos…" />}
+      {error && <p role="alert" className="text-sm text-error">{error}</p>}
 
       <section className="overflow-x-auto border border-borde bg-papel">
         <table className="w-full text-sm">
@@ -138,4 +139,4 @@ export function OfertaAdmin() {
       <Aviso texto={aviso} alCerrar={cerrarAviso} />
     </div>
   );
-}
+}

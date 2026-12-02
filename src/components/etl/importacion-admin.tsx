@@ -2,7 +2,7 @@
 
 import { Fragment, useCallback, useState, type DragEvent } from "react";
 import { useSesion } from "@/components/sesion/proveedor-sesion";
-import { Aviso } from "@/components/ui/aviso";
+import { Aviso, avisoError, type MensajeAviso } from "@/components/ui/aviso";
 import { Boton } from "@/components/ui/boton";
 import { Icono } from "@/components/ui/icono";
 import { Sobretitulo } from "@/components/ui/textos";
@@ -10,6 +10,8 @@ import { llamarApi } from "@/lib/api";
 import { COLUMNAS_OBLIGATORIAS, COLUMNAS_OPCIONALES, PLANTILLA_CSV } from "@/modules/etl/reglas";
 import type { EjecucionETL } from "@/modules/etl/schema";
 import { useImportaciones } from "./importaciones";
+import { formatearFechaHora } from "@/lib/formato";
+import { EstadoCarga, EstadoVacio, EstadoError } from "@/components/ui/estado";
 
 const TAMANO_MAXIMO = 10 * 1024 * 1024;
 
@@ -37,7 +39,7 @@ export function ImportacionAdmin() {
   const [arrastrando, setArrastrando] = useState(false);
   const [importando, setImportando] = useState(false);
   const [abierta, setAbierta] = useState<number | null>(null);
-  const [aviso, setAviso] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<MensajeAviso | null>(null);
   const cerrarAviso = useCallback(() => setAviso(null), []);
 
   if (!sesion) return null;
@@ -75,7 +77,8 @@ export function ImportacionAdmin() {
     setArchivo(null);
     recargar();
     setAbierta(ejecucion.filasRechazadas > 0 || ejecucion.estado === "Fallida" ? ejecucion.idEjecucion : null);
-    setAviso(`Importación ${ejecucion.estado.toLowerCase()}: ${ejecucion.filasAceptadas} aceptadas, ${ejecucion.filasRechazadas} rechazadas`);
+    const resumen = `Importación ${ejecucion.estado.toLowerCase()}: ${ejecucion.filasAceptadas} aceptadas, ${ejecucion.filasRechazadas} rechazadas. Revisa el detalle en el historial.`;
+    setAviso(ejecucion.estado === "Fallida" ? avisoError(resumen) : resumen);
   };
 
   const descargarPlantilla = () => {
@@ -93,7 +96,7 @@ export function ImportacionAdmin() {
     <div className="flex flex-col gap-8">
       <div>
         <Sobretitulo>Administración · Integración de datos</Sobretitulo>
-        <h1 className="mt-3 font-serif text-5xl">
+        <h1 className="mt-3 font-serif text-4xl sm:text-5xl">
           Importar <em className="text-naranja">inventario</em>
         </h1>
         <p className="mt-2 text-gris">Carga un archivo CSV. Validamos su estructura y cada fila antes de crear productos.</p>
@@ -124,7 +127,7 @@ export function ImportacionAdmin() {
             }}
           />
         </label>
-        {errorArchivo && <p className="text-sm text-red-700">{errorArchivo}</p>}
+        {errorArchivo && <p className="text-sm text-error">{errorArchivo}</p>}
 
         <div className="flex flex-wrap items-center justify-between gap-4 bg-naranja-claro/60 px-6 py-5">
           <div>
@@ -137,19 +140,19 @@ export function ImportacionAdmin() {
         </div>
 
         <div className="flex justify-end gap-3">
-          {archivo && <Boton variante="secundario" onClick={() => setArchivo(null)}>Quitar archivo</Boton>}
-          <Boton onClick={importar} disabled={!archivo || importando}>{importando ? "Importando..." : "Importar archivo"}</Boton>
+          {archivo && <Boton variante="secundario" onClick={() => setArchivo(null)} className="rounded-md">Quitar archivo</Boton>}
+          <Boton onClick={importar} disabled={!archivo || importando} className="rounded-md">{importando ? "Importando..." : "Importar archivo"}</Boton>
         </div>
       </section>
 
       <section className="border border-borde bg-papel">
         <h2 className="border-b border-borde px-7 py-5 font-serif text-3xl">Historial de importaciones</h2>
         {cargando ? (
-          <p className="p-10 text-center text-sm text-gris">Cargando historial…</p>
+          <EstadoCarga texto="Cargando historial…" />
         ) : error ? (
-          <p className="p-10 text-center text-red-700">{error}</p>
+          <EstadoError className="m-6" texto={`${error} Intenta recargar la página.`} />
         ) : historial.length === 0 ? (
-          <p className="p-10 text-center text-gris">Todavía no hay importaciones.</p>
+          <EstadoVacio titulo="Todavía no hay importaciones." detalle="Sube un archivo CSV con productos para registrar la primera." />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -173,7 +176,7 @@ export function ImportacionAdmin() {
                     <Fragment key={e.idEjecucion}>
                       <tr className="border-t border-borde">
                         <td className="px-5 py-4 text-gris">N.º {e.idEjecucion}</td>
-                        <td className="px-5 py-4">{e.fechaEjecucion.slice(0, 16).replace("T", " ")}</td>
+                        <td className="px-5 py-4">{formatearFechaHora(e.fechaEjecucion)}</td>
                         <td className="px-5 py-4 font-medium">{e.nombreArchivo}</td>
                         <td className="px-5 py-4">{e.responsable}</td>
                         <td className="px-5 py-4">

@@ -5,11 +5,13 @@ import { Icono } from "@/components/ui/icono";
 import { Insignia } from "@/components/ui/textos";
 import { calcularSaldos, cambioEnExistencias, type MovimientoConSaldo } from "@/modules/catalogo-inventario/reglas";
 import type { MovimientoInventario, Producto, TipoMovimiento } from "@/modules/catalogo-inventario/schema";
+import { formatearFechaHora } from "@/lib/formato";
+import { EstadoVacio } from "@/components/ui/estado";
 
 const TIPOS: TipoMovimiento[] = ["Entrada", "Ajuste positivo", "Ajuste negativo", "Descuento"];
 const ORDENES = ["Más recientes", "Más antiguos"] as const;
 
-const filtro = "border border-borde bg-white px-3 py-3 text-sm text-tinta outline-none focus:border-cafe";
+const filtro = "border border-borde bg-white px-3 py-3 text-sm text-tinta focus:border-cafe";
 
 export function origenMovimiento(m: MovimientoInventario): string {
   if (m.idResponsable !== null) return m.responsable ?? `Usuario N.º ${m.idResponsable}`;
@@ -45,7 +47,7 @@ export function HistorialMovimientosAdmin({ productos, movimientos }: { producto
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             placeholder="Buscar movimiento o producto..."
-            className="w-full py-3 text-sm outline-none"
+            className="w-full py-3 text-sm"
           />
         </label>
         <select value={tipo} onChange={(e) => setTipo(e.target.value)} className={filtro} aria-label="Tipo de movimiento">
@@ -62,7 +64,7 @@ export function HistorialMovimientosAdmin({ productos, movimientos }: { producto
       </div>
 
       {visibles.length === 0 ? (
-        <p className="p-10 text-center text-gris">No hay movimientos que coincidan con la búsqueda.</p>
+        <EstadoVacio titulo="No hay movimientos que coincidan con la búsqueda." detalle="Prueba con otro producto, tipo o rango de fechas." />
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -81,7 +83,7 @@ export function HistorialMovimientosAdmin({ productos, movimientos }: { producto
               {visibles.map((m) => (
                 <tr key={m.idMovimiento} className="border-t border-borde">
                   <td className="px-5 py-4 text-gris">N.º {m.idMovimiento}</td>
-                  <td className="px-5 py-4">{m.fecha.slice(0, 16).replace("T", " ")}</td>
+                  <td className="px-5 py-4">{formatearFechaHora(m.fecha)}</td>
                   <td className="px-5 py-4 font-medium">{nombreProducto(m.idProducto)}</td>
                   <td className="px-5 py-4">
                     <Insignia>{m.tipo}</Insignia>
@@ -102,4 +104,4 @@ export function HistorialMovimientosAdmin({ productos, movimientos }: { producto
       )}
     </section>
   );
-}
+}

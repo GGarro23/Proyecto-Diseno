@@ -10,7 +10,8 @@ import { Sobretitulo } from "@/components/ui/textos";
 
 import {
   obtenerCursoPorId,
-} from "@/modules/academia/consultas";
+} from "@/modules/academia/service";
+import { EstadoCarga } from "@/components/ui/estado";
 
 async function ContenidoCurso({
   params,
@@ -80,7 +81,7 @@ async function ContenidoCurso({
             Academia Intervallum
           </p>
 
-          <h1 className="font-serif text-5xl">
+          <h1 className="font-serif text-4xl sm:text-5xl">
             {curso.nombre}
           </h1>
 
@@ -102,7 +103,7 @@ async function ContenidoCurso({
                 />
 
                 {h.diaSemana} ·{" "}
-                {h.horaInicio}–{h.horaFin}
+                {h.horaInicio} – {h.horaFin}
               </span>
             ))}
 
@@ -179,9 +180,7 @@ export default function DetalleCurso({
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-6xl px-6 py-12 text-gris">
-          Cargando información del curso...
-        </div>
+        <div className="mx-auto max-w-6xl px-6"><EstadoCarga texto="Cargando información del curso…" /></div>
       }
     >
       <ContenidoCurso params={params} />

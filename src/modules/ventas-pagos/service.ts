@@ -1,11 +1,14 @@
 
+import { CODIGOS_BD, ErrorDominio, esErrorBd, type CodigoDominio } from "@/lib/errores";
 import { ErrorApi } from "@/lib/respuesta";
 import { requerirSesion } from "@/modules/autenticacion-usuarios/service";
 import * as repositorio from "./repository";
+import { CANTIDAD_MAXIMA_LINEA, LIMITES_ENTREGA } from "./validaciones";
 import {
   prepararNotificacionCompra,
   enviarYRegistrarNotificacion,
 } from "@/modules/notificaciones/service";
+
 function validarIdProducto(idProducto: number) {
   if (!Number.isSafeInteger(idProducto) || idProducto <= 0) {
     throw new ErrorApi(400, "El identificador del producto no es válido.");
@@ -16,30 +19,28 @@ function validarCantidad(cantidad: number) {
   if (!Number.isSafeInteger(cantidad) || cantidad <= 0) {
     throw new ErrorApi(400, "La cantidad debe ser un entero positivo.");
   }
+  if (cantidad > CANTIDAD_MAXIMA_LINEA) {
+    throw new ErrorApi(409, `Puedes llevar como máximo ${CANTIDAD_MAXIMA_LINEA} unidades de un mismo producto.`);
+  }
 }
 
+const ERRORES_CARRITO: Record<CodigoDominio, [number, string]> = {
+  CANTIDAD_INVALIDA: [400, "La cantidad debe ser un entero positivo."],
+  PRODUCTO_NO_DISPONIBLE: [404, "El producto no está disponible."],
+  CANTIDAD_MAXIMA: [409, `Puedes llevar como máximo ${CANTIDAD_MAXIMA_LINEA} unidades de un mismo producto.`],
+  SIN_EXISTENCIAS: [409, "No hay existencias suficientes."],
+  CARRITO_NO_ENCONTRADO: [404, "Tu carrito está vacío."],
+  PRODUCTO_NO_EN_CARRITO: [404, "El producto no está en el carrito."],
+};
+
 function manejarErrorCarrito(error: unknown): never {
-  if (error instanceof ErrorApi) {
-    throw error;
+  if (error instanceof ErrorDominio) {
+    const [estado, mensaje] = ERRORES_CARRITO[error.codigo];
+    throw new ErrorApi(estado, mensaje);
   }
-
-  if (error instanceof Error) {
-    switch (error.message) {
-      case "La cantidad debe ser un entero positivo":
-        throw new ErrorApi(400, error.message);
-
-      case "El producto no está disponible":
-        throw new ErrorApi(404, error.message);
-
-      case "No hay existencias suficientes":
-        throw new ErrorApi(409, error.message);
-
-      case "Carrito no encontrado":
-      case "El producto no está en el carrito":
-        throw new ErrorApi(404, error.message);
-    }
+  if (esErrorBd(error, CODIGOS_BD.restriccion)) {
+    throw new ErrorApi(409, `Puedes llevar como máximo ${CANTIDAD_MAXIMA_LINEA} unidades de un mismo producto.`);
   }
-
   throw error;
 }
 
@@ -159,6 +160,17 @@ export async function crearPedido(
     );
   }
 
+  if (
+    modalidadEntrega === "ENVIO" &&
+    direccion &&
+    (direccion.length < 10 || direccion.length > LIMITES_ENTREGA.direccionCompleta)
+  ) {
+    throw new ErrorApi(
+      400,
+      `La dirección debe tener entre 10 y ${LIMITES_ENTREGA.direccionCompleta} caracteres.`
+    );
+  }
+
   if (modalidadEntrega === "RETIRO" && direccion) {
     throw new ErrorApi(
       400,
@@ -219,11 +231,18 @@ export async function simularPago(
     );
   }
 
-  const resultado = await repositorio.simularPagoPedido(
-    idUsuario,
-    idPedido,
-    codigoEscenario
-  );
+  const estadoPago = await repositorio.estadoPagoPedido(idUsuario, idPedido);
+  if (estadoPago === null) throw new ErrorApi(404, "El pedido no existe.");
+  if (estadoPago === "CONFIRMADO") throw new ErrorApi(409, "Este pedido ya fue pagado.");
+
+  let resultado: Awaited<ReturnType<typeof repositorio.simularPagoPedido>>;
+  try {
+    resultado = await repositorio.simularPagoPedido(idUsuario, idPedido, codigoEscenario);
+  } catch (error) {
+    if (esErrorBd(error, CODIGOS_BD.reglaDeNegocio)) throw new ErrorApi(409, "No se pudo procesar el pago de este pedido. Actualiza la página e intenta de nuevo.");
+    throw error;
+  }
+
 if (resultado.resultadoConfirmacion === "CONFIRMADO") {
   try {
     const notificacion = await prepararNotificacionCompra(idPedido);
