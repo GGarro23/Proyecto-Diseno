@@ -1,6 +1,5 @@
 
 import { consulta } from "@/lib/db";
-
 import {
   ErrorApi,
   exito,
@@ -8,9 +7,7 @@ import {
   manejar,
 } from "@/lib/respuesta";
 
-import {
-  requerirSesion,
-} from "@/modules/autenticacion-usuarios/service";
+import { requerirSesion } from "@/modules/autenticacion-usuarios/service";
 
 import {
   prepararNotificacionInscripcion,
@@ -80,9 +77,7 @@ const CAMPOS = `
 
 /**
  * GET /api/inscripciones
- *
- * Consulta las inscripciones según los permisos
- * del usuario autenticado.
+ * Consulta según los permisos del usuario.
  */
 export function GET() {
   return manejar(async () => {
@@ -91,14 +86,12 @@ export function GET() {
 
     let condicion = "WHERE i.id_usuario = $1";
 
-    // Administradores: consultar ocupación general.
     if (
       sesion.roles.includes("Administrador") ||
       sesion.roles.includes("Administrador del sistema")
     ) {
       condicion = "WHERE $1::bigint > 0";
     } else if (sesion.roles.includes("Profesor")) {
-      // Profesores: consultar sus propios cursos.
       condicion = `
         WHERE i.id_usuario = $1
            OR EXISTS (
@@ -127,17 +120,11 @@ export function GET() {
 /**
  * POST /api/inscripciones
  *
- * RF-37: Registrar una inscripción.
- * RF-29: Notificar una inscripción confirmada.
+ * RF-37: registrar inscripción.
+ * RF-29: enviar correo de confirmación.
  *
- * La base de datos:
- * - Bloquea el curso.
- * - Valida estado y disponibilidad de cupos.
- * - Evita inscripciones duplicadas.
- * - Asigna el rol Estudiante cuando corresponde.
- *
- * El correo se envía después de confirmar
- * la inscripción en PostgreSQL.
+ * Un error de correo no revierte
+ * una inscripción ya confirmada.
  */
 export function POST(peticion: Request) {
   return manejar(async () => {
@@ -160,37 +147,25 @@ export function POST(peticion: Request) {
 
     let idInscripcion: number;
 
-    // 1. Registrar la inscripción en PostgreSQL.
+    // 1. Confirmar inscripción en PostgreSQL.
     try {
-      const inscripciones = await consulta<{
+      const filas = await consulta<{
         idInscripcion: number;
       }>(
         `SELECT inscribir_en_curso($1, $2)
          AS "idInscripcion"`,
-        [
-          sesion.usuario.idUsuario,
-          idCurso,
-        ]
+        [sesion.usuario.idUsuario, idCurso]
       );
 
       idInscripcion = Number(
-        inscripciones[0]?.idInscripcion
+        filas[0].idInscripcion
       );
-
-      if (
-        !Number.isSafeInteger(idInscripcion) ||
-        idInscripcion <= 0
-      ) {
-        throw new Error(
-          "La base de datos no devolvió un identificador de inscripción válido."
-        );
-      }
     } catch (error) {
       traducirError(error);
     }
 
-    // 2. Preparar y solicitar el correo únicamente
-    // después del registro exitoso.
+    // 2. Notificar después de confirmar.
+    // Este bloque NO debe revertir la inscripción.
     try {
       const notificacion =
         await prepararNotificacionInscripcion(
@@ -202,25 +177,24 @@ export function POST(peticion: Request) {
           notificacion
         );
 
-      if (
-        resultado.estadoSolicitud === "RECHAZADA"
-      ) {
-        console.warn(
-          `Correo de inscripción ${idInscripcion} rechazado por el proveedor SMTP.`
-        );
-      }
+      console.info(
+        "Notificación de inscripción:",
+        {
+          idInscripcion,
+          estado: resultado.estadoSolicitud,
+        }
+      );
     } catch (error) {
-      // La inscripción ya fue confirmada.
-      // Un fallo del correo o de su registro
-      // no debe revertirla.
       console.error(
-        "No se pudo procesar la notificación de inscripción:",
-        error
+        "La inscripción fue confirmada, pero falló la notificación:",
+        error instanceof Error
+          ? error.message
+          : "Error desconocido"
       );
     }
 
-    // 3. Responder con la inscripción confirmada,
-    // independientemente del resultado del correo.
+    // 3. Responder siempre con la inscripción
+    // confirmada, independientemente del SMTP.
     return exito(
       {
         idInscripcion,

@@ -126,13 +126,7 @@ export async function obtenerDestinatarioPedido(
   return filas[0] ?? null;
 }
 
-/**
- * Obtener los datos de una inscripción confirmada
- * para preparar su notificación por correo.
- *
- * Consulta la información desde PostgreSQL.
- * No modifica la inscripción ni envía correos.
- */
+
 export async function obtenerDestinatarioInscripcion(
   idInscripcion: number
 ) {
@@ -161,3 +155,4 @@ export async function obtenerDestinatarioInscripcion(
 
   return filas[0] ?? null;
 }
+
