@@ -161,7 +161,7 @@ export function InventarioAdmin() {
         )}
       </PanelLateral>
 
-      <Modal abierto={productoDesactivar !== undefined} alCerrar={() => setIdDesactivar(null)}>
+      <Modal abierto={productoDesactivar !== undefined} alCerrar={() => setIdDesactivar(null)} titulo={`Desactivar producto ${productoDesactivar?.nombre ?? ""}`}>
         <h2 className="font-serif text-3xl">¿Desactivar {productoDesactivar?.nombre}?</h2>
         <p className="mt-3 text-sm text-gris">
           No se podrá agregar a nuevas compras. Sus movimientos y los pedidos donde aparece se conservan.
