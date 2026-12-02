@@ -17,9 +17,15 @@ type MensajeVista = MensajeChat & Partial<Omit<RespuestaAsistente, "texto">>;
 
 const SUGERENCIAS = ["Busco una guitarra para empezar", "¿Qué cursos de violín hay?", "Accesorios para mi violín"];
 
+const IMAGEN_CHELOLIN = "/imagenes/chelolin.png";
+
+function AvatarChelolin({ className }: { className: string }) {
+  return <img src={IMAGEN_CHELOLIN} alt="" className={`shrink-0 rounded-full bg-white object-contain ${className}`} />;
+}
+
 const BIENVENIDA: MensajeVista = {
   rol: "asistente",
-  texto: "¡Hola! Soy el asistente de Intervallum. Cuéntame qué instrumento, accesorio o curso buscas y te ayudo a encontrarlo.",
+  texto: "¡Hola! Soy Chelolin, a tu servicio. Cuéntame qué instrumento, accesorio o curso buscas y te ayudo a encontrarlo.",
 };
 
 export function AsistenteChat() {
@@ -29,6 +35,7 @@ export function AsistenteChat() {
   const [entrada, setEntrada] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [verChelolin, setVerChelolin] = useState(false);
   const lista = useRef<HTMLDivElement>(null);
   const campo = useRef<HTMLTextAreaElement>(null);
 
@@ -39,6 +46,15 @@ export function AsistenteChat() {
   useEffect(() => {
     if (abierto) campo.current?.focus();
   }, [abierto]);
+
+  useEffect(() => {
+    if (!verChelolin) return;
+    const alPresionar = (evento: KeyboardEvent) => {
+      if (evento.key === "Escape") setVerChelolin(false);
+    };
+    window.addEventListener("keydown", alPresionar);
+    return () => window.removeEventListener("keydown", alPresionar);
+  }, [verChelolin]);
 
   if (ruta.startsWith("/admin")) return null;
 
@@ -78,23 +94,55 @@ export function AsistenteChat() {
     <>
       {abierto && (
         <section
-          aria-label="Asistente de compras"
+          aria-label="Chelolin, asistente de compras"
           className="fixed bottom-40 right-6 z-50 flex h-[min(560px,calc(100vh-12rem))] w-[min(380px,calc(100vw-3rem))] flex-col overflow-hidden rounded-2xl border border-borde bg-papel shadow-2xl"
         >
           <header className="flex items-center justify-between gap-3 bg-cafe px-5 py-4 text-papel">
-            <div>
-              <p className="font-serif text-xl leading-tight">Asistente Intervallum</p>
-              <p className="text-xs text-papel/70">Te ayudo a elegir instrumentos y cursos</p>
+            <div className="flex min-w-0 items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setVerChelolin(true)}
+                aria-label="Ver a Chelolin en grande"
+                title="Ver a Chelolin"
+                className="shrink-0 rounded-full transition hover:scale-105"
+              >
+                <AvatarChelolin className="size-11 border-2 border-papel" />
+              </button>
+              <div className="min-w-0">
+                <p className="font-serif text-xl leading-tight">Chelolin</p>
+                <p className="text-xs text-papel/70">Te ayudo a elegir instrumentos y cursos</p>
+              </div>
             </div>
             <div className="flex items-center gap-1">
               <button type="button" onClick={reiniciar} className="rounded-md px-2 py-1 text-xs text-papel/80 hover:bg-papel/10 hover:text-papel">
                 Reiniciar
               </button>
-              <button type="button" onClick={() => setAbierto(false)} aria-label="Cerrar asistente" className="rounded-md p-1 hover:bg-papel/10">
+              <button type="button" onClick={() => {
+                  setAbierto(false);
+                  setVerChelolin(false);
+                }}
+                aria-label="Cerrar chat con Chelolin" className="rounded-md p-1 hover:bg-papel/10">
                 <Icono nombre="cerrar" className="size-5" />
               </button>
             </div>
           </header>
+
+          {verChelolin && (
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Chelolin"
+              onClick={() => setVerChelolin(false)}
+              className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-cafe-oscuro/85 p-6 text-center text-papel"
+            >
+              <img src={IMAGEN_CHELOLIN} alt="Chelolin, un violonchelo naranja sonriente, mascota de Intervallum" className="w-full max-w-64 rounded-3xl bg-white p-3 shadow-2xl" />
+              <p className="font-serif text-2xl">¡Hola! Soy Chelolin</p>
+              <p className="text-sm text-papel/80">La mascota de Intervallum, a tu servicio.</p>
+              <button type="button" autoFocus onClick={() => setVerChelolin(false)} className="rounded-full border border-papel/60 px-4 py-1.5 text-sm hover:bg-papel/10">
+                Cerrar
+              </button>
+            </div>
+          )}
 
           <div ref={lista} className="flex-1 space-y-4 overflow-y-auto px-4 py-5" aria-live="polite">
             {mensajes.map((m, i) => (
@@ -146,7 +194,7 @@ export function AsistenteChat() {
                 ))}
               </div>
             ))}
-            {enviando && <p className="w-fit rounded-2xl rounded-bl-sm bg-crema px-4 py-2.5 text-sm text-gris">Buscando en el catálogo…</p>}
+            {enviando && <p className="w-fit rounded-2xl rounded-bl-sm bg-crema px-4 py-2.5 text-sm text-gris">Chelolin está buscando en el catálogo…</p>}
             {error && <p className="rounded-xl bg-error-claro px-4 py-2.5 text-sm text-error">{error}</p>}
             {mensajes.length === 1 && !enviando && (
               <div className="flex flex-wrap gap-2">
@@ -179,7 +227,7 @@ export function AsistenteChat() {
                 rows={1}
                 maxLength={LARGO_MAXIMO_USUARIO}
                 placeholder="Escribe tu pregunta…"
-                aria-label="Mensaje para el asistente"
+                aria-label="Mensaje para Chelolin"
                 className="max-h-28 min-h-10 flex-1 resize-none rounded-xl border border-borde px-3 py-2 text-sm focus:border-cafe"
               />
               <button
@@ -192,7 +240,7 @@ export function AsistenteChat() {
               </button>
             </div>
             <p className="mt-2 flex justify-between gap-3 text-[11px] text-gris">
-              <span>El asistente usa IA y puede equivocarse. Confirma precio y disponibilidad en cada ficha.</span>
+              <span>Chelolin usa IA y puede equivocarse. Confirma precio y disponibilidad en cada ficha.</span>
               <span className="shrink-0">
                 {entrada.length}/{LARGO_MAXIMO_USUARIO}
               </span>
@@ -203,21 +251,19 @@ export function AsistenteChat() {
 
       <button
         type="button"
-        onClick={() => setAbierto((a) => !a)}
+        onClick={() => {
+          setAbierto((a) => !a);
+          setVerChelolin(false);
+        }}
         aria-expanded={abierto}
-        aria-label={abierto ? "Cerrar asistente" : "Abrir asistente de compras"}
-        title="Asistente de compras"
-        className="group fixed bottom-24 right-6 z-40 flex items-center gap-3 rounded-full bg-cafe p-4 text-papel shadow-lg transition hover:shadow-xl"
+        aria-label={abierto ? "Cerrar chat con Chelolin" : "Abrir chat con Chelolin, asistente de compras"}
+        title="Chelolin"
+        className={`group fixed bottom-24 right-6 z-40 flex items-center gap-3 rounded-full shadow-lg transition hover:shadow-xl ${
+          abierto ? "bg-cafe p-4 text-papel" : "border-2 border-cafe bg-papel p-1 text-cafe"
+        }`}
       >
-        {!abierto && <span className="hidden text-sm font-medium group-hover:inline">Asistente</span>}
-        {abierto ? (
-          <Icono nombre="cerrar" className="size-6" />
-        ) : (
-          <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <path d="M5 5h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" />
-            <path d="M12 8.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z" />
-          </svg>
-        )}
+        {!abierto && <span className="hidden pl-3 text-sm font-medium group-hover:inline">¡Hola! Soy Chelolin</span>}
+        {abierto ? <Icono nombre="cerrar" className="size-6" /> : <AvatarChelolin className="size-14" />}
       </button>
     </>
   );
