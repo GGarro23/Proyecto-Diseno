@@ -97,7 +97,7 @@ export function InventarioAdmin() {
     )}
 
     {error && (
-      <p role="alert" className="text-sm text-error">
+      <p role="alert" className="text-base text-error">
         {error}
       </p>
     )}
@@ -107,13 +107,13 @@ export function InventarioAdmin() {
             <button
               key={v}
               onClick={() => setVista(v)}
-              className={`border px-4 py-2 text-sm ${v === vista ? "border-cafe bg-cafe text-papel" : "border-borde bg-papel hover:border-cafe"}`}
+              className={`border px-4 py-2 text-base ${v === vista ? "border-cafe bg-cafe text-papel" : "border-borde bg-papel hover:border-cafe"}`}
             >
               {v}
             </button>
           ))}
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <Boton variante="secundario" onClick={() => setPanel({ clase: "producto", idProducto: null })} className="rounded-md">Registrar producto</Boton>
           <Boton onClick={() => setPanel({ clase: "entrada", idProducto: null })} className="rounded-md">Registrar entrada</Boton>
         </div>
@@ -163,7 +163,7 @@ export function InventarioAdmin() {
 
       <Modal abierto={productoDesactivar !== undefined} alCerrar={() => setIdDesactivar(null)}>
         <h2 className="font-serif text-3xl">¿Desactivar {productoDesactivar?.nombre}?</h2>
-        <p className="mt-3 text-sm text-gris">
+        <p className="mt-3 text-base text-gris">
           No se podrá agregar a nuevas compras. Sus movimientos y los pedidos donde aparece se conservan.
         </p>
         <div className="mt-8 flex justify-end gap-3">
@@ -180,9 +180,9 @@ export function InventarioAdmin() {
 function Indicador({ titulo, valor, detalle }: { titulo: string; valor: number; detalle: string }) {
   return (
     <div className="border border-borde bg-papel p-6">
-      <p className="text-sm text-gris">{titulo}</p>
+      <p className="text-base text-gris">{titulo}</p>
       <p className="mt-3 font-serif text-4xl">{valor}</p>
-      <p className="mt-2 text-xs text-gris">{detalle}</p>
+      <p className="mt-2 text-sm text-gris">{detalle}</p>
     </div>
   );
 }
