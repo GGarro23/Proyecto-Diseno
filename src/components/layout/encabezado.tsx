@@ -9,9 +9,7 @@ import { useSesion } from "@/components/sesion/proveedor-sesion";
 function Logo() {
   return (
     <Link href="/" className="flex shrink-0 items-center gap-3">
-      <span className="flex size-11 items-center justify-center rounded-full border border-cafe font-serif text-lg text-cafe">
-        IV
-      </span>
+      <img src="/imagenes/logo-vinil.png" alt="" className="size-11 shrink-0" />
       <span className="sr-only min-[460px]:hidden">Intervallum, inicio</span>
       <span className="hidden flex-col leading-none min-[460px]:flex">
         <span className="-mr-[0.25em] font-serif text-xl tracking-[0.25em] text-tinta">INTERVALLUM</span>

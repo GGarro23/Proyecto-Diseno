@@ -18,7 +18,7 @@ export function BarraAdmin() {
   return (
     <aside className="shrink-0 bg-cafe-oscuro text-papel lg:flex lg:w-60 lg:flex-col">
       <div className="hidden items-center gap-3 border-b border-papel/15 p-6 lg:flex">
-        <span className="flex size-10 items-center justify-center rounded-full border border-papel/40 font-serif">IV</span>
+        <img src="/imagenes/logo-vinil.png" alt="" className="size-10 shrink-0 rounded-full ring-1 ring-papel/40" />
         <div>
           <p className="font-serif text-lg leading-none">Administración</p>
           <p className="mt-1 text-[10px] tracking-[0.2em] text-papel/80">INTERVALLUM</p>
