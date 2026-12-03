@@ -1,59 +1,25 @@
-
 "use client";
 
-import { useEffect, useState } from "react";
-
-import { Insignia, Sobretitulo } from "@/components/ui/textos";
-import { formatearColones } from "@/lib/formato";
-
+import Link from "next/link";
+import { useEffect, useState, type ReactNode } from "react";
+import { useRecomendaciones } from "@/components/agente/recomendaciones";
+import { useInscripciones } from "@/components/academia/inscripciones";
+import { usePedidosReales } from "@/components/pedidos/pedidos";
+import { Insignia } from "@/components/ui/textos";
 import {
-  apiReporteVentas,
-  apiReporteInventario,
   apiReporteAcademia,
-  type ReporteVentas,
-  type ReporteInventario,
+  apiReporteInventario,
+  apiReporteVentas,
   type ReporteAcademia,
+  type ReporteInventario,
+  type ReporteVentas,
 } from "@/lib/api-reportes";
-
-import {
-  apiListarPedidos,
-  apiDetallePedido,
-  type PedidoGestion,
-  type CambioEstadoPedido,
-} from "@/lib/api-pedidos";
-
+import { formatearColones } from "@/lib/formato";
 import { UMBRAL_INVENTARIO_BAJO } from "@/modules/catalogo-inventario/reglas";
+import { UMBRAL_OCUPACION_PROMOCION } from "@/modules/agente-apoyo/reglas";
 import { MESES } from "@/modules/reportes/reportes";
 
-type EstadoCarga<T> = {
-  datos: T | null;
-  cargando: boolean;
-  error: string | null;
-};
-
-type DatosPedidos = {
-  pedidos: PedidoGestion[];
-  cambios: CambioEstadoPedido[];
-};
-
-function estadoInicial<T>(): EstadoCarga<T> {
-  return {
-    datos: null,
-    cargando: true,
-    error: null,
-  };
-}
-
-function valorCarga<T>(
-  estado: EstadoCarga<T>,
-  valor: string
-): string {
-  if (estado.cargando) return "Cargando...";
-  if (estado.error) return "No disponible";
-  return valor;
-}
-
-const ETIQUETAS_ESTADO: Record<string, string> = {
+const NOMBRES_ESTADO: Record<string, string> = {
   PENDIENTE: "Pendiente",
   EN_PREPARACION: "En preparación",
   EMPACADO: "Empacado",
@@ -62,511 +28,311 @@ const ETIQUETAS_ESTADO: Record<string, string> = {
   RETIRADO: "Retirado",
 };
 
-// RF-44: Panel del Administrador con información real.
-export function ResumenAdmin() {
-  const anioActual = new Date().getFullYear();
+const ETAPAS_ACTIVAS = ["PENDIENTE", "EN_PREPARACION", "EMPACADO", "LISTO_RETIRO"] as const;
 
+function instante(fecha: string): number {
+  const valor = new Date(fecha.replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00")).getTime();
+  return Number.isNaN(valor) ? 0 : valor;
+}
+
+function fechaLocal(milisegundos: number): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Costa_Rica" }).format(new Date(milisegundos));
+}
+
+function porcentaje(parte: number, total: number): number {
+  return total ? Math.round((parte / total) * 100) : 0;
+}
+
+function plural(cantidad: number, singular: string, varios: string): string {
+  return `${cantidad} ${cantidad === 1 ? singular : varios}`;
+}
+
+function lista(nombres: string[]): string {
+  if (nombres.length <= 3) return nombres.join(", ");
+  return `${nombres.slice(0, 3).join(", ")} y ${nombres.length - 3} más`;
+}
+
+export function ResumenAdmin() {
+  const { pedidos, historial, cargando: cargandoPedidos, error: errorPedidos } = usePedidosReales();
+  const inscripciones = useInscripciones();
+  const recomendaciones = useRecomendaciones();
+
+  const hoy = new Date();
+  const anioActual = hoy.getFullYear();
+  const mesActual = hoy.getMonth();
+  const anios = [anioActual, anioActual - 1, anioActual - 2];
   const [anio, setAnio] = useState(anioActual);
 
-  const anios = [
-    anioActual,
-    anioActual - 1,
-    anioActual - 2,
-  ];
-
-  const [ventasEstado, setVentasEstado] = useState<
-    EstadoCarga<ReporteVentas> & { anio?: number }
-  >(estadoInicial<ReporteVentas>());
-
-  const [inventarioEstado, setInventarioEstado] =
-    useState<EstadoCarga<ReporteInventario>>(
-      estadoInicial<ReporteInventario>()
-    );
-
-  const [academiaEstado, setAcademiaEstado] =
-    useState<EstadoCarga<ReporteAcademia>>(
-      estadoInicial<ReporteAcademia>()
-    );
-
-  const [pedidosEstado, setPedidosEstado] =
-    useState<EstadoCarga<DatosPedidos>>(
-      estadoInicial<DatosPedidos>()
-    );
-
-  // ----------------------------------------
-  // CARGAR REPORTE REAL DE VENTAS
-  // ----------------------------------------
+  const [reporteVentas, setReporteVentas] = useState<{ anio: number; datos: ReporteVentas | null; error: string | null } | null>(null);
 
   useEffect(() => {
-    let cancelado = false;
-
-    async function cargarVentas() {
-      await Promise.resolve();
-
-      if (cancelado) return;
-
-      setVentasEstado({
-        datos: null,
-        cargando: true,
-        error: null,
-        anio,
-      });
-
-      try {
-        const resultado = await apiReporteVentas(
-          `${anio}-01-01`,
-          `${anio}-12-31`
-        );
-
-        if (cancelado) return;
-
-        setVentasEstado({
-          datos: resultado.ok ? resultado.dato : null,
-          cargando: false,
-          error: resultado.ok ? null : resultado.error,
-          anio,
-        });
-      } catch {
-        if (cancelado) return;
-
-        setVentasEstado({
-          datos: null,
-          cargando: false,
-          error: "No fue posible consultar las ventas.",
-          anio,
-        });
-      }
-    }
-
-    void cargarVentas();
-
+    let vigente = true;
+    apiReporteVentas(`${anio}-01-01`, `${anio}-12-31`).then((resultado) => {
+      if (!vigente) return;
+      setReporteVentas(resultado.ok ? { anio, datos: resultado.dato, error: null } : { anio, datos: null, error: resultado.error });
+    });
     return () => {
-      cancelado = true;
+      vigente = false;
     };
   }, [anio]);
 
-  // ----------------------------------------
-  // CARGAR INVENTARIO, ACADEMIA Y PEDIDOS
-  // ----------------------------------------
+  const [reportes, setReportes] = useState<{
+    inventario: ReporteInventario | null;
+    errorInventario: string | null;
+    academia: ReporteAcademia | null;
+    errorAcademia: string | null;
+  } | null>(null);
 
   useEffect(() => {
-    let cancelado = false;
-
-    async function cargarDatos() {
-      await Promise.resolve();
-
-      if (cancelado) return;
-
-      const [inventario, academia, pedidos] =
-        await Promise.all([
-          apiReporteInventario(),
-          apiReporteAcademia(),
-          apiListarPedidos(),
-        ]);
-
-      if (cancelado) return;
-
-      setInventarioEstado({
-        datos: inventario.ok ? inventario.dato : null,
-        cargando: false,
-        error: inventario.ok ? null : inventario.error,
+    let vigente = true;
+    Promise.all([apiReporteInventario(), apiReporteAcademia()]).then(([inventario, academia]) => {
+      if (!vigente) return;
+      setReportes({
+        inventario: inventario.ok ? inventario.dato : null,
+        errorInventario: inventario.ok ? null : inventario.error,
+        academia: academia.ok ? academia.dato : null,
+        errorAcademia: academia.ok ? null : academia.error,
       });
-
-      setAcademiaEstado({
-        datos: academia.ok ? academia.dato : null,
-        cargando: false,
-        error: academia.ok ? null : academia.error,
-      });
-
-      if (!pedidos.ok) {
-        setPedidosEstado({
-          datos: null,
-          cargando: false,
-          error: pedidos.error,
-        });
-
-        return;
-      }
-
-      // Solo pedidos con pago confirmado.
-      const confirmados = pedidos.dato.filter(
-        (pedido) => pedido.estadoPago === "CONFIRMADO"
-      );
-
-      // Recuperar el historial real de cada pedido.
-      const detalles = await Promise.all(
-        confirmados.map((pedido) =>
-          apiDetallePedido(pedido.idPedido)
-        )
-      );
-
-      if (cancelado) return;
-
-      const hayErrores = detalles.some(
-        (detalle) => !detalle.ok
-      );
-
-      if (hayErrores) {
-        setPedidosEstado({
-          datos: null,
-          cargando: false,
-          error:
-            "No fue posible consultar el historial de todos los pedidos.",
-        });
-
-        return;
-      }
-
-      const cambios = detalles.flatMap(
-        (detalle, indice) => {
-          if (!detalle.ok) return [];
-
-          return detalle.dato.historial.map(
-            (cambio) => ({
-              ...cambio,
-              idPedido: confirmados[indice].idPedido,
-            })
-          );
-        }
-      );
-
-      setPedidosEstado({
-        datos: {
-          pedidos: confirmados,
-          cambios,
-        },
-        cargando: false,
-        error: null,
-      });
-    }
-
-    void cargarDatos();
-
+    });
     return () => {
-      cancelado = true;
+      vigente = false;
     };
   }, []);
 
-  // ----------------------------------------
-  // CALCULAR INDICADORES DE VENTAS
-  // ----------------------------------------
-
-  const ventas =
-    ventasEstado.anio === anio
-      ? ventasEstado.datos
-      : null;
-
-  const meses = Array<number>(12).fill(0);
-
+  const cargandoVentas = reporteVentas?.anio !== anio;
+  const ventas = cargandoVentas ? null : reporteVentas.datos;
+  const errorVentas = cargandoVentas ? null : reporteVentas.error;
+  const meses = Array.from({ length: 12 }, () => 0);
   for (const venta of ventas?.ventas ?? []) {
     const fecha = new Date(venta.fechaConfirmacion);
-
-    if (
-      !Number.isNaN(fecha.getTime()) &&
-      fecha.getUTCFullYear() === anio
-    ) {
-      meses[fecha.getUTCMonth()] += Number(
-        venta.subtotalLinea
-      );
-    }
+    if (!Number.isNaN(fecha.getTime())) meses[fecha.getMonth()] += Number(venta.subtotalLinea);
   }
-
   const maximo = Math.max(...meses, 1);
 
-  const totalAnual = ventas?.totalIngresos ?? 0;
+  const [ventasMes, setVentasMes] = useState<{ monto: number; error: string | null } | null>(null);
+  useEffect(() => {
+    let vigente = true;
+    const inicio = `${anioActual}-${String(mesActual + 1).padStart(2, "0")}-01`;
+    const fin = `${anioActual}-${String(mesActual + 1).padStart(2, "0")}-${String(new Date(anioActual, mesActual + 1, 0).getDate()).padStart(2, "0")}`;
+    apiReporteVentas(inicio, fin).then((resultado) => {
+      if (!vigente) return;
+      setVentasMes(resultado.ok ? { monto: Number(resultado.dato.totalIngresos), error: null } : { monto: 0, error: resultado.error });
+    });
+    return () => {
+      vigente = false;
+    };
+  }, [anioActual, mesActual]);
 
-  const ventasMesActual =
-    anio === anioActual
-      ? meses[new Date().getMonth()]
-      : 0;
+  const cargandoReportes = reportes === null;
+  const productosReporte = reportes?.inventario?.productos ?? [];
+  const cursosReporte = reportes?.academia?.cursos ?? [];
 
-  // ----------------------------------------
-  // CALCULAR INDICADORES DE INVENTARIO
-  // ----------------------------------------
-
-  const inventario = inventarioEstado.datos;
-
-  const productosBajos =
-    inventario?.productos.filter(
-      (producto) =>
-        producto.activo &&
-        Number(producto.existencias) <=
-          UMBRAL_INVENTARIO_BAJO
-    ) ?? [];
-
-  // ----------------------------------------
-  // CALCULAR INDICADORES DE ACADEMIA
-  // ----------------------------------------
-
-  const academia = academiaEstado.datos;
-
-  const ocupacion = Number(
-    academia?.porcentajeOcupacion ?? 0
+  const activosInventario = productosReporte.filter((p) => p.activo);
+  const agotados = activosInventario.filter((p) => Number(p.existencias) === 0);
+  const bajos = activosInventario.filter((p) => Number(p.existencias) > 0 && Number(p.existencias) <= UMBRAL_INVENTARIO_BAJO);
+  const inventarioOrdenado = [...productosReporte].sort(
+    (a, b) => Number(b.activo) - Number(a.activo) || Number(a.existencias) - Number(b.existencias) || a.nombre.localeCompare(b.nombre, "es")
   );
 
-  // ----------------------------------------
-  // CALCULAR PEDIDOS ACTIVOS
-  // ----------------------------------------
+  const cursosAbiertos = cursosReporte.filter((c) => c.estado === "ABIERTO");
+  const cuposAbiertos = cursosAbiertos.reduce((suma, c) => suma + Number(c.cupoMaximo), 0);
+  const inscritosAbiertos = cursosAbiertos.reduce((suma, c) => suma + Number(c.inscritosConfirmados), 0);
+  const ocupacionAcademia = porcentaje(inscritosAbiertos, cuposAbiertos);
+  const cursosBajos = cursosAbiertos.filter((c) => porcentaje(Number(c.inscritosConfirmados), Number(c.cupoMaximo)) < UMBRAL_OCUPACION_PROMOCION);
+  const cursosOrdenados = [...cursosReporte].sort(
+    (a, b) =>
+      Number(b.estado === "ABIERTO") - Number(a.estado === "ABIERTO") ||
+      porcentaje(Number(a.inscritosConfirmados), Number(a.cupoMaximo)) - porcentaje(Number(b.inscritosConfirmados), Number(b.cupoMaximo))
+  );
 
-  const pedidos = pedidosEstado.datos?.pedidos ?? [];
+  const pagados = pedidos.filter((p) => p.estadoPago === "CONFIRMADO");
+  const activos = pagados.filter((p) => (ETAPAS_ACTIVAS as readonly string[]).includes(p.estadoOperativo));
+  const sinPreparar = activos.filter((p) => p.estadoOperativo === "PENDIENTE");
+  const porEtapa = ETAPAS_ACTIVAS.map((etapa) => ({ etapa, cantidad: activos.filter((p) => p.estadoOperativo === etapa).length })).filter(
+    (e) => e.cantidad > 0
+  );
 
-  const activos = pedidos.filter((pedido) => {
-    if (pedido.modalidadEntrega === "ENVIO") {
-      return pedido.estadoOperativo !== "ENVIADO";
-    }
+  const pendientesAgente = recomendaciones.dato.filter((r) => r.estado === "Pendiente");
+  const pendientesAlta = pendientesAgente.filter((r) => r.prioridad === "Alta").length;
 
-    return pedido.estadoOperativo !== "RETIRADO";
-  });
-
-  const listos = activos.filter(
-    (pedido) =>
-      pedido.estadoOperativo === "LISTO_RETIRO"
-  ).length;
-
-  // ----------------------------------------
-  // CONSTRUIR ACTIVIDAD RECIENTE REAL
-  // ----------------------------------------
-
+  const nombreCurso = (idCurso: number) => cursosReporte.find((c) => c.idCurso === idCurso)?.curso ?? "un curso";
   const actividad = [
-    ...pedidos.map((pedido) => ({
-      fecha: pedido.fechaCreacion,
-      texto: `Pedido N.º ${pedido.idPedido} registrado`,
-    })),
-
-    ...(pedidosEstado.datos?.cambios ?? []).map(
-      (cambio) => ({
-        fecha: cambio.fechaCambio,
-        texto: `Pedido N.º ${cambio.idPedido} pasó a ${
-          ETIQUETAS_ESTADO[cambio.estadoNuevo] ??
-          cambio.estadoNuevo
-        }`,
-      })
-    ),
-
-    ...(ventas?.ventas ?? []).map((venta) => ({
-      fecha: venta.fechaConfirmacion,
-      texto: `Pedido N.º ${venta.idPedido} confirmado`,
-    })),
+    ...pedidos.map((p) => ({ fecha: instante(p.fechaCreacion), texto: `Pedido N.º ${p.idPedido} registrado` })),
+    ...historial.map((c) => ({ fecha: instante(c.fechaCambio), texto: `Pedido N.º ${c.idPedido} pasó a ${NOMBRES_ESTADO[c.estadoNuevo] ?? c.estadoNuevo}` })),
+    ...inscripciones.map((i) => ({ fecha: instante(i.fechaInscripcion), texto: `Nueva inscripción en ${nombreCurso(i.idCurso)}` })),
   ]
-    .filter(
-      (elemento, indice, conjunto) =>
-        conjunto.findIndex(
-          (otro) =>
-            otro.texto === elemento.texto &&
-            otro.fecha === elemento.fecha
-        ) === indice
-    )
-    .sort(
-      (a, b) =>
-        new Date(b.fecha).getTime() -
-        new Date(a.fecha).getTime()
-    )
+    .sort((a, b) => b.fecha - a.fecha)
     .slice(0, 5);
 
-  // ----------------------------------------
-  // INTERFAZ DEL ADMINISTRADOR
-  // ----------------------------------------
+  const nombreMes = new Intl.DateTimeFormat("es-CR", { month: "long" }).format(hoy);
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-10">
       <div>
-        <Sobretitulo>
-          Administración
-        </Sobretitulo>
-
-        <h1 className="mt-3 font-serif text-5xl">
-          El pulso de{" "}
-          <em className="text-naranja">
-            Intervallum
-          </em>
+        <h1 className="font-serif text-4xl sm:text-5xl">
+          El pulso de <em className="text-naranja">Intervallum</em>
         </h1>
-
-        <p className="mt-2 text-gris">
-          Visión general de ventas, inventario y academia
-          con información registrada.
-        </p>
+        <p className="mt-2 text-gris">Primero lo que requiere tu atención; después, los indicadores del período.</p>
       </div>
 
-      {/* INDICADORES PRINCIPALES */}
+      <section aria-labelledby="titulo-atencion">
+        <h2 id="titulo-atencion" className="font-serif text-3xl">
+          Requiere atención
+        </h2>
+        <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <Alerta
+            titulo="Pedidos por preparar"
+            cargando={cargandoPedidos}
+            error={errorPedidos}
+            cantidad={sinPreparar.length}
+            detalle={
+              sinPreparar.length
+                ? `${plural(sinPreparar.length, "pedido pagado espera", "pedidos pagados esperan")} que se empiece a preparar.`
+                : "No hay pedidos pagados esperando preparación."
+            }
+            href="/admin/pedidos"
+            accion="Gestionar pedidos"
+          />
+          <Alerta
+            titulo="Inventario bajo"
+            cargando={cargandoReportes}
+            error={reportes?.errorInventario ?? null}
+            cantidad={agotados.length + bajos.length}
+            detalle={
+              agotados.length + bajos.length
+                ? `${plural(agotados.length, "agotado", "agotados")} y ${plural(bajos.length, "con", "con")} ${UMBRAL_INVENTARIO_BAJO} unidades o menos: ${lista([...agotados, ...bajos].map((p) => p.nombre))}.`
+                : `Todos los productos activos tienen más de ${UMBRAL_INVENTARIO_BAJO} unidades.`
+            }
+            href="/admin/inventario"
+            accion="Revisar inventario"
+          />
+          <Alerta
+            titulo="Cursos con baja ocupación"
+            cargando={cargandoReportes}
+            error={reportes?.errorAcademia ?? null}
+            cantidad={cursosBajos.length}
+            detalle={
+              cursosBajos.length
+                ? `Cursos abiertos por debajo del ${UMBRAL_OCUPACION_PROMOCION} % de su cupo: ${lista(cursosBajos.map((c) => c.curso))}.`
+                : `Todos los cursos abiertos superan el ${UMBRAL_OCUPACION_PROMOCION} % de ocupación.`
+            }
+            href="/admin/academia"
+            accion="Ver cursos"
+          />
+          <Alerta
+            titulo="Recomendaciones del agente"
+            cargando={recomendaciones.cargando}
+            error={recomendaciones.error}
+            cantidad={pendientesAgente.length}
+            detalle={
+              pendientesAgente.length
+                ? `${plural(pendientesAgente.length, "recomendación pendiente", "recomendaciones pendientes")} de revisión${pendientesAlta ? `, ${pendientesAlta} con prioridad alta` : ""}.`
+                : "No hay recomendaciones pendientes de revisión."
+            }
+            href="/admin/recomendaciones"
+            accion="Revisar recomendaciones"
+          />
+        </div>
+      </section>
 
-      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-        <Indicador
-          titulo="Ventas del mes"
-          valor={valorCarga(
-            ventasEstado,
-            formatearColones(ventasMesActual)
-          )}
-          detalle={
-            ventasEstado.error ??
-            "Ingresos por ventas confirmadas"
-          }
-        />
-
-        <Indicador
-          titulo="Pedidos activos"
-          valor={valorCarga(
-            pedidosEstado,
-            String(activos.length)
-          )}
-          detalle={
-            pedidosEstado.error ??
-            `${listos} ${
-              listos === 1 ? "listo" : "listos"
-            } para retiro`
-          }
-        />
-
-        <Indicador
-          titulo="Inventario bajo"
-          valor={valorCarga(
-            inventarioEstado,
-            String(productosBajos.length)
-          )}
-          detalle={
-            inventarioEstado.error ??
-            `${UMBRAL_INVENTARIO_BAJO} unidades o menos`
-          }
-        />
-
-        <Indicador
-          titulo="Ocupación academia"
-          valor={valorCarga(
-            academiaEstado,
-            `${ocupacion}%`
-          )}
-          detalle={
-            academiaEstado.error ??
-            "Ocupación de cursos registrados"
-          }
-        />
-      </div>
-
-      {/* GRÁFICO DE VENTAS Y ACTIVIDAD */}
+      <section aria-labelledby="titulo-indicadores">
+        <h2 id="titulo-indicadores" className="font-serif text-3xl">
+          Indicadores
+        </h2>
+        <div className="mt-4 grid gap-4 md:grid-cols-3">
+          <Indicador
+            titulo={`Ventas de ${nombreMes} ${anioActual}`}
+            valor={ventasMes === null ? "Cargando…" : ventasMes.error ? "No disponible" : formatearColones(ventasMes.monto)}
+            criterio={ventasMes?.error ?? "Suma en colones de los pedidos con pago confirmado durante el mes en curso."}
+            href="#reporte-ventas"
+            accion="Ver ventas del año"
+          />
+          <Indicador
+            titulo="Pedidos activos"
+            valor={cargandoPedidos ? "Cargando…" : errorPedidos ? "No disponible" : String(activos.length)}
+            criterio={
+              errorPedidos ??
+              (porEtapa.length
+                ? `Pagados y aún no enviados ni retirados: ${porEtapa.map((e) => `${e.cantidad} ${NOMBRES_ESTADO[e.etapa].toLowerCase()}`).join(", ")}.`
+                : "Pagados y aún no enviados ni retirados. No hay pedidos en proceso.")
+            }
+            href="/admin/pedidos"
+            accion="Ver pedidos"
+          />
+          <Indicador
+            titulo="Ocupación de la academia"
+            valor={cargandoReportes ? "Cargando…" : reportes.errorAcademia ? "No disponible" : `${ocupacionAcademia} %`}
+            criterio={
+              reportes?.errorAcademia ??
+              `Inscritos confirmados entre cupos de los cursos abiertos: ${inscritosAbiertos} de ${cuposAbiertos} cupos en ${plural(cursosAbiertos.length, "curso", "cursos")}.`
+            }
+            href="/admin/academia"
+            accion="Ver academia"
+          />
+        </div>
+      </section>
 
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
-        <section className="border border-borde bg-papel p-7">
-          <div className="flex items-start justify-between gap-4">
+        <section id="reporte-ventas" aria-labelledby="titulo-ventas" className="scroll-mt-24 min-w-0 border border-borde bg-papel p-5 sm:p-7">
+          <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <Sobretitulo>
-                Reporte de ventas
-              </Sobretitulo>
-
-              <h2 className="mt-2 font-serif text-3xl">
+              <h2 id="titulo-ventas" className="font-serif text-3xl">
                 Ventas {anio}
               </h2>
-
               <p className="mt-2 font-serif text-3xl">
-                {valorCarga(
-                  ventasEstado,
-                  formatearColones(totalAnual)
-                )}
-
-                <span className="font-sans text-xs text-gris">
-                  {" "}acumulado
-                </span>
+                {cargandoVentas ? "Cargando…" : errorVentas ? "No disponible" : formatearColones(ventas?.totalIngresos ?? 0)}
+                <span className="font-sans text-xs text-gris"> acumulado del año, pagos confirmados</span>
               </p>
             </div>
-
             <select
               value={anio}
-              onChange={(evento) =>
-                setAnio(Number(evento.target.value))
-              }
-              className="border border-borde bg-white px-3 py-2 text-sm"
+              onChange={(evento) => setAnio(Number(evento.target.value))}
+              className="rounded-md border border-borde bg-white px-3 py-2 text-sm"
               aria-label="Año del reporte"
             >
               {anios.map((valor) => (
-                <option
-                  key={valor}
-                  value={valor}
-                >
+                <option key={valor} value={valor}>
                   {valor}
                 </option>
               ))}
             </select>
           </div>
-
-          {ventasEstado.error && (
-            <p
-              role="alert"
-              className="mt-4 text-sm text-red-700"
-            >
-              {ventasEstado.error}
+          {errorVentas && (
+            <p role="alert" className="mt-4 text-sm text-error">
+              {errorVentas} Intenta recargar la página.
             </p>
           )}
-
-          <div className="mt-8 flex h-48 items-end gap-3 border-b border-borde">
+          <div className="mt-8 flex h-48 items-end gap-1 border-b sm:gap-3 border-borde" role="img" aria-label={`Ventas por mes de ${anio}`}>
             {meses.map((monto, indice) => (
-              <div
-                key={indice}
-                className="flex h-full flex-1 flex-col items-center justify-end"
-                title={formatearColones(monto)}
-              >
+              <div key={indice} className="flex h-full flex-1 flex-col items-center justify-end" title={`${MESES[indice]}: ${formatearColones(monto)}`}>
                 <div
-                  className="w-full bg-cafe"
-                  style={{
-                    height: `${
-                      (monto / maximo) * 100
-                    }%`,
-                    minHeight: monto ? 4 : 0,
-                  }}
+                  className={indice === mesActual && anio === anioActual ? "w-full bg-naranja" : "w-full bg-cafe"}
+                  style={{ height: `${(monto / maximo) * 100}%`, minHeight: monto ? 4 : 0 }}
                 />
               </div>
             ))}
           </div>
-
-          <div className="mt-2 flex gap-3 text-center text-xs text-gris">
+          <div className="mt-2 flex gap-1 text-center text-xs sm:gap-3 text-gris">
             {MESES.map((mes, indice) => (
-              <span
-                key={indice}
-                className="flex-1"
-              >
+              <span key={indice} className="flex-1">
                 {mes}
               </span>
             ))}
           </div>
         </section>
 
-        {/* ACTIVIDAD RECIENTE */}
-
-        <section className="border border-borde bg-papel p-7">
-          <Sobretitulo>
+        <section aria-labelledby="titulo-actividad" className="min-w-0 border border-borde bg-papel p-5 sm:p-7">
+          <h2 id="titulo-actividad" className="font-serif text-3xl">
             Actividad reciente
-          </Sobretitulo>
-
-          <h2 className="mt-2 font-serif text-3xl">
-            Últimos movimientos
           </h2>
-
-          {pedidosEstado.cargando ? (
-            <p className="mt-4 text-sm text-gris">
-              Cargando...
-            </p>
-          ) : pedidosEstado.error ? (
-            <p
-              role="alert"
-              className="mt-4 text-sm text-red-700"
-            >
-              {pedidosEstado.error}
-            </p>
-          ) : actividad.length === 0 ? (
-            <p className="mt-4 text-sm text-gris">
-              Sin movimientos recientes.
-            </p>
+          {actividad.length === 0 ? (
+            <p className="mt-4 text-sm text-gris">{cargandoPedidos ? "Cargando…" : "Sin actividad registrada."}</p>
           ) : (
             <ul className="mt-4">
               {actividad.map((elemento, indice) => (
-                <li
-                  key={indice}
-                  className="flex gap-3 border-b border-borde py-3 text-sm"
-                >
-                  <span className="w-20 shrink-0 text-xs text-gris">
-                    {elemento.fecha.slice(0, 10)}
-                  </span>
-
-                  <span>
-                    {elemento.texto}
-                  </span>
+                <li key={indice} className="flex gap-3 border-b border-borde py-3 text-sm">
+                  <span className="w-20 shrink-0 text-xs text-gris">{fechaLocal(elemento.fecha)}</span>
+                  <span>{elemento.texto}</span>
                 </li>
               ))}
             </ul>
@@ -574,233 +340,151 @@ export function ResumenAdmin() {
         </section>
       </div>
 
-      {/* REPORTES DE INVENTARIO Y ACADEMIA */}
-
       <div className="grid gap-6 xl:grid-cols-2">
-        {/* TABLA REAL DE INVENTARIO */}
-
-        <section className="border border-borde bg-papel p-7">
-          <Sobretitulo>
-            Reporte de existencias
-          </Sobretitulo>
-
-          {inventarioEstado.cargando ? (
-            <p className="mt-4 text-sm text-gris">
-              Cargando...
+        <section aria-labelledby="titulo-existencias" className="min-w-0 border border-borde bg-papel p-5 sm:p-7">
+          <h2 id="titulo-existencias" className="font-serif text-3xl">
+            Existencias
+          </h2>
+          <p className="mt-1 text-xs text-gris">Ordenado por urgencia: primero agotados y con {UMBRAL_INVENTARIO_BAJO} unidades o menos.</p>
+          {reportes?.errorInventario && (
+            <p role="alert" className="mt-4 text-sm text-error">
+              {reportes.errorInventario}
             </p>
-          ) : inventarioEstado.error ? (
-            <p
-              role="alert"
-              className="mt-4 text-sm text-red-700"
-            >
-              {inventarioEstado.error}
-            </p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="mt-4 w-full text-sm">
-                <thead className="text-left text-xs uppercase tracking-wider text-gris">
-                  <tr>
-                    <th className="pb-2 font-medium">
-                      Producto
-                    </th>
-
-                    <th className="pb-2 font-medium">
-                      Categoría
-                    </th>
-
-                    <th className="pb-2 text-right font-medium">
-                      Existencias
-                    </th>
-
-                    <th className="pb-2 text-right font-medium">
-                      Estado
-                    </th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {(inventario?.productos ?? []).map(
-                    (producto) => (
-                      <tr
-                        key={producto.idProducto}
-                        className="border-t border-borde"
-                      >
-                        <td className="py-3">
-                          {producto.nombre}
-                        </td>
-
-                        <td className="py-3 text-gris">
-                          {producto.categoria}
-                        </td>
-
-                        <td className="py-3 text-right">
-                          {producto.existencias}
-                        </td>
-
-                        <td className="py-3 text-right">
-                          {!producto.activo ? (
-                            <Insignia>
-                              Inactivo
-                            </Insignia>
-                          ) : Number(
-                              producto.existencias
-                            ) === 0 ? (
-                            <Insignia>
-                              Agotado
-                            </Insignia>
-                          ) : Number(
-                              producto.existencias
-                            ) <=
-                            UMBRAL_INVENTARIO_BAJO ? (
-                            <Insignia>
-                              Bajo
-                            </Insignia>
-                          ) : (
-                            <span className="text-gris">
-                              Normal
-                            </span>
-                          )}
-                        </td>
-                      </tr>
-                    )
-                  )}
-                </tbody>
-              </table>
-
-              {inventario?.productos.length === 0 && (
-                <p className="mt-4 text-sm text-gris">
-                  No hay productos registrados.
-                </p>
-              )}
-            </div>
           )}
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="text-left text-xs uppercase tracking-wider text-gris">
+                <tr>
+                  <th className="pb-2 font-medium">Producto</th>
+                  <th className="pb-2 font-medium">Categoría</th>
+                  <th className="pb-2 text-right font-medium">Unidades</th>
+                  <th className="pb-2 text-right font-medium">Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                {inventarioOrdenado.map((producto) => (
+                  <tr key={producto.idProducto} className="border-t border-borde">
+                    <td className="py-3">{producto.nombre}</td>
+                    <td className="py-3 text-gris">{producto.categoria}</td>
+                    <td className="py-3 text-right">{producto.existencias}</td>
+                    <td className="py-3 text-right">
+                      {!producto.activo ? (
+                        <span className="text-gris">Inactivo</span>
+                      ) : Number(producto.existencias) === 0 ? (
+                        <Insignia>Agotado</Insignia>
+                      ) : Number(producto.existencias) <= UMBRAL_INVENTARIO_BAJO ? (
+                        <Insignia>Bajo</Insignia>
+                      ) : (
+                        <span className="text-gris">Normal</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
 
-        {/* TABLA REAL DE ACADEMIA */}
-
-        <section className="border border-borde bg-papel p-7">
-          <Sobretitulo>
-            Reporte de academia
-          </Sobretitulo>
-
-          {academiaEstado.cargando ? (
-            <p className="mt-4 text-sm text-gris">
-              Cargando...
+        <section aria-labelledby="titulo-cursos" className="min-w-0 border border-borde bg-papel p-5 sm:p-7">
+          <h2 id="titulo-cursos" className="font-serif text-3xl">
+            Ocupación por curso
+          </h2>
+          <p className="mt-1 text-xs text-gris">Inscritos confirmados entre el cupo máximo. Primero los cursos abiertos con menor ocupación.</p>
+          {reportes?.errorAcademia && (
+            <p role="alert" className="mt-4 text-sm text-error">
+              {reportes.errorAcademia}
             </p>
-          ) : academiaEstado.error ? (
-            <p
-              role="alert"
-              className="mt-4 text-sm text-red-700"
-            >
-              {academiaEstado.error}
-            </p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="mt-4 w-full text-sm">
-                <thead className="text-left text-xs uppercase tracking-wider text-gris">
-                  <tr>
-                    <th className="pb-2 font-medium">
-                      Curso
-                    </th>
-
-                    <th className="pb-2 font-medium">
-                      Estado
-                    </th>
-
-                    <th className="pb-2 text-right font-medium">
-                      Inscritos
-                    </th>
-
-                    <th className="pb-2 text-right font-medium">
-                      Ocupación
-                    </th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {(academia?.cursos ?? []).map(
-                    (curso) => {
-                      const inscritos = Number(
-                        curso.inscritosConfirmados
-                      );
-
-                      const cupo = Number(
-                        curso.cupoMaximo
-                      );
-
-                      const porcentaje =
-                        cupo > 0
-                          ? Math.round(
-                              (inscritos / cupo) * 100
-                            )
-                          : 0;
-
-                      return (
-                        <tr
-                          key={curso.idCurso}
-                          className="border-t border-borde"
-                        >
-                          <td className="py-3">
-                            {curso.curso}
-                          </td>
-
-                          <td className="py-3 text-gris">
-                            {curso.estado}
-                          </td>
-
-                          <td className="py-3 text-right">
-                            {inscritos} / {cupo}
-                          </td>
-
-                          <td className="py-3 text-right">
-                            {porcentaje}%
-                          </td>
-                        </tr>
-                      );
-                    }
-                  )}
-                </tbody>
-              </table>
-
-              {academia?.cursos.length === 0 && (
-                <p className="mt-4 text-sm text-gris">
-                  No hay cursos registrados.
-                </p>
-              )}
-            </div>
           )}
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="text-left text-xs uppercase tracking-wider text-gris">
+                <tr>
+                  <th className="pb-2 font-medium">Curso</th>
+                  <th className="pb-2 font-medium">Estado</th>
+                  <th className="pb-2 text-right font-medium">Inscritos</th>
+                  <th className="pb-2 text-right font-medium">Ocupación</th>
+                </tr>
+              </thead>
+              <tbody>
+                {cursosOrdenados.map((curso) => {
+                  const ocupacion = porcentaje(Number(curso.inscritosConfirmados), Number(curso.cupoMaximo));
+                  const baja = curso.estado === "ABIERTO" && ocupacion < UMBRAL_OCUPACION_PROMOCION;
+                  return (
+                    <tr key={curso.idCurso} className="border-t border-borde">
+                      <td className="py-3">{curso.curso}</td>
+                      <td className="py-3 text-gris">{curso.estado === "ABIERTO" ? "Abierto" : "Cerrado"}</td>
+                      <td className="py-3 text-right">
+                        {curso.inscritosConfirmados} / {curso.cupoMaximo}
+                      </td>
+                      <td className="py-3 text-right">{baja ? <Insignia>{`Baja · ${ocupacion} %`}</Insignia> : `${ocupacion} %`}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </section>
       </div>
     </div>
   );
 }
 
-// ----------------------------------------
-// COMPONENTE REUTILIZABLE DE INDICADORES
-// ----------------------------------------
-
-function Indicador({
+function Alerta({
   titulo,
-  valor,
+  cargando,
+  error,
+  cantidad,
   detalle,
+  href,
+  accion,
 }: {
   titulo: string;
-  valor: string;
+  cargando: boolean;
+  error: string | null;
+  cantidad: number;
   detalle: string;
+  href: string;
+  accion: string;
 }) {
+  const atencion = !cargando && !error && cantidad > 0;
   return (
-    <div className="border border-borde bg-papel p-6">
-      <p className="text-sm text-gris">
-        {titulo}
-      </p>
+    <article
+      className={`flex flex-col border bg-papel p-5 sm:p-6 ${atencion ? "border-naranja border-l-4" : "border-borde"}`}
+      aria-label={`${titulo}: ${cargando ? "cargando" : error ? "no disponible" : atencion ? `${cantidad}, requiere atención` : "al día"}`}
+    >
+      <h3 className="text-sm font-semibold text-tinta">{titulo}</h3>
+      {!cargando && !error && (
+        <span
+          className={`mt-2 w-fit rounded-full px-2.5 py-0.5 text-xs font-semibold ${atencion ? "bg-naranja text-white" : "border border-borde text-gris"}`}
+        >
+          {atencion ? "Requiere atención" : "✓ Al día"}
+        </span>
+      )}
+      <p className={`mt-3 font-serif text-4xl ${atencion ? "text-naranja-oscuro" : "text-tinta"}`}>{cargando ? "…" : error ? "—" : cantidad}</p>
+      <p className="mt-2 flex-1 text-sm text-gris">{cargando ? "Cargando…" : error ? `${error} Intenta recargar la página.` : detalle}</p>
+      <EnlaceAccion href={href}>{accion}</EnlaceAccion>
+    </article>
+  );
+}
 
-      <p className="mt-3 font-serif text-4xl">
-        {valor}
-      </p>
+function Indicador({ titulo, valor, criterio, href, accion }: { titulo: string; valor: string; criterio: string; href: string; accion: string }) {
+  return (
+    <article className="flex flex-col border border-borde bg-papel p-6">
+      <h3 className="text-sm text-gris">{titulo}</h3>
+      <p className="mt-2 font-serif text-3xl">{valor}</p>
+      <p className="mt-2 flex-1 text-xs text-gris">{criterio}</p>
+      <EnlaceAccion href={href}>{accion}</EnlaceAccion>
+    </article>
+  );
+}
 
-      <p className="mt-2 text-xs text-gris">
-        {detalle}
-      </p>
-    </div>
+function EnlaceAccion({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className="mt-4 inline-flex w-fit items-center gap-1 rounded-md text-sm font-semibold text-naranja underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-naranja"
+    >
+      {children} <span aria-hidden>→</span>
+    </Link>
   );
 }
