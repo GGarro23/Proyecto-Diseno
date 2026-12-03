@@ -30,7 +30,7 @@ export function Aviso({ texto, alCerrar }: { texto: MensajeAviso | null; alCerra
       onMouseLeave={() => setPausado(false)}
       onFocus={() => setPausado(true)}
       onBlur={() => setPausado(false)}
-      className={`fixed bottom-8 left-1/2 z-50 flex w-[min(36rem,calc(100vw-2rem))] -translate-x-1/2 items-start gap-3 px-5 py-4 text-sm shadow-lg ${
+      className={`fixed bottom-8 left-1/2 z-50 flex w-[min(36rem,calc(100vw-2rem))] -translate-x-1/2 items-start gap-3 px-5 py-4 text-base shadow-lg ${
         error ? "border-l-4 border-error bg-papel text-tinta" : "bg-cafe-oscuro text-papel"
       }`}
     >
@@ -47,7 +47,7 @@ export function Aviso({ texto, alCerrar }: { texto: MensajeAviso | null; alCerra
       <button
         type="button"
         onClick={alCerrar}
-        className={`shrink-0 rounded-md px-2 text-xs font-semibold underline-offset-4 hover:underline ${error ? "text-error" : "text-papel/90"}`}
+        className={`shrink-0 rounded-md px-2 text-sm font-semibold underline-offset-4 hover:underline ${error ? "text-error" : "text-papel/90"}`}
       >
         Cerrar
       </button>
