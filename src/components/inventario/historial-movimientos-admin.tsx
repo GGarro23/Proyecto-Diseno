@@ -11,7 +11,7 @@ import { EstadoVacio } from "@/components/ui/estado";
 const TIPOS: TipoMovimiento[] = ["Entrada", "Ajuste positivo", "Ajuste negativo", "Descuento"];
 const ORDENES = ["Más recientes", "Más antiguos"] as const;
 
-const filtro = "border border-borde bg-white px-3 py-3 text-sm text-tinta focus:border-cafe";
+const filtro = "border border-borde bg-white px-3 py-3 text-base text-tinta focus:border-cafe";
 
 export function origenMovimiento(m: MovimientoInventario): string {
   if (m.idResponsable !== null) return m.responsable ?? `Usuario N.º ${m.idResponsable}`;
@@ -47,7 +47,7 @@ export function HistorialMovimientosAdmin({ productos, movimientos }: { producto
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             placeholder="Buscar movimiento o producto..."
-            className="w-full py-3 text-sm"
+            className="w-full py-3 text-base"
           />
         </label>
         <select value={tipo} onChange={(e) => setTipo(e.target.value)} className={filtro} aria-label="Tipo de movimiento">
@@ -67,8 +67,8 @@ export function HistorialMovimientosAdmin({ productos, movimientos }: { producto
         <EstadoVacio titulo="No hay movimientos que coincidan con la búsqueda." detalle="Prueba con otro producto, tipo o rango de fechas." />
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-crema text-left text-xs uppercase tracking-wider text-gris">
+          <table className="w-full text-base">
+            <thead className="bg-crema text-left text-sm uppercase tracking-wider text-gris">
               <tr>
                 <th className="px-5 py-3 font-medium">Movimiento</th>
                 <th className="px-5 py-3 font-medium">Fecha y hora</th>
@@ -94,7 +94,7 @@ export function HistorialMovimientosAdmin({ productos, movimientos }: { producto
                   </td>
                   <td className="px-5 py-4">
                     <p>{origenMovimiento(m)}</p>
-                    <p className="mt-1 text-xs text-gris">{m.motivo}</p>
+                    <p className="mt-1 text-sm text-gris">{m.motivo}</p>
                   </td>
                 </tr>
               ))}

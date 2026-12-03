@@ -12,7 +12,7 @@ const estilos: Record<Variante, string> = {
 };
 
 const base =
-  "inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-medium transition-colors disabled:cursor-not-allowed";
+  "inline-flex items-center justify-center gap-2 px-5 py-3 text-base font-medium transition-colors disabled:cursor-not-allowed";
 
 type BotonProps = ComponentProps<"button"> & { variante?: Variante };
 
