@@ -76,7 +76,7 @@ export function InscripcionCurso({ curso, horarios, cuposDisponibles }: Props) {
       <Boton onClick={() => { setError(null); setAbierto(true); }} className="self-start rounded-md">
         Inscribirme
       </Boton>
-      <Modal abierto={abierto} alCerrar={() => setAbierto(false)}>
+      <Modal abierto={abierto} alCerrar={() => setAbierto(false)} titulo={`Confirmar inscripción en ${curso.nombre}`}>
         <div className="flex flex-col gap-4">
           <Sobretitulo>Confirmar inscripción</Sobretitulo>
           <h2 className="font-serif text-4xl">{curso.nombre}</h2>

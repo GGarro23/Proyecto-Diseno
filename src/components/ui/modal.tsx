@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Icono } from "./icono";
 import { useDialogo } from "./usar-dialogo";
 
-export function Modal({ abierto, alCerrar, children }: { abierto: boolean; alCerrar: () => void; children: ReactNode }) {
+export function Modal({ abierto, alCerrar, titulo, children }: { abierto: boolean; alCerrar: () => void; titulo: string; children: ReactNode }) {
   const dialogo = useDialogo(abierto, alCerrar);
   if (!abierto) return null;
   return (
@@ -14,6 +14,7 @@ export function Modal({ abierto, alCerrar, children }: { abierto: boolean; alCer
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
+        aria-label={titulo}
         className="relative max-h-[calc(100vh-3rem)] w-full max-w-lg overflow-y-auto bg-papel p-10 text-tinta shadow-xl focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >

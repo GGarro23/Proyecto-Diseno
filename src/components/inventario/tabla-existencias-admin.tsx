@@ -14,7 +14,7 @@ export type AccionProducto = "ficha" | "entrada" | "ajuste" | "editar" | "desact
 const ESTADOS: EstadoExistencias[] = ["Disponible", "Existencias bajas", "Agotado", "Inactivo"];
 const ORDENES = ["Nombre", "Menos existencias", "Más existencias"] as const;
 
-const filtro = "border border-borde bg-white px-3 py-3 text-sm text-tinta focus:border-cafe";
+const filtro = "border border-borde bg-white px-3 py-3 text-base text-tinta focus:border-cafe";
 
 export function TablaExistenciasAdmin({
   productos,
@@ -68,7 +68,7 @@ export function TablaExistenciasAdmin({
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             placeholder="Buscar por nombre o código..."
-            className="w-full py-3 text-sm"
+            className="w-full py-3 text-base"
           />
         </label>
         <select value={idCategoria} onChange={(e) => setIdCategoria(e.target.value)} className={filtro} aria-label="Categoría">
@@ -94,8 +94,8 @@ export function TablaExistenciasAdmin({
         <EstadoVacio titulo="No hay productos que coincidan con la búsqueda." detalle="Prueba con otro nombre o código, o cambia el filtro." />
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-crema text-left text-xs uppercase tracking-wider text-gris">
+          <table className="w-full text-base">
+            <thead className="bg-crema text-left text-sm uppercase tracking-wider text-gris">
               <tr>
                 <th className="px-5 py-3 font-medium">Producto</th>
                 <th className="px-5 py-3 font-medium">Código</th>
@@ -149,7 +149,7 @@ export function TablaExistenciasAdmin({
       {menu && productoMenu && (
         <>
           <button aria-label="Cerrar menú" className="fixed inset-0 z-40 cursor-default" onClick={() => setMenu(null)} onWheel={() => setMenu(null)} />
-          <div role="menu" className="fixed z-50 flex w-52 flex-col border border-borde bg-papel py-2 text-sm shadow-lg" style={{ top: menu.arriba, bottom: menu.abajo, right: menu.derecha }}>
+          <div role="menu" className="fixed z-50 flex w-52 flex-col border border-borde bg-papel py-2 text-base shadow-lg" style={{ top: menu.arriba, bottom: menu.abajo, right: menu.derecha }}>
             <OpcionMenu texto="Ver detalle" alElegir={() => elegir("ficha")} />
             <OpcionMenu texto="Registrar entrada" alElegir={() => elegir("entrada")} />
             <OpcionMenu texto="Registrar ajuste" alElegir={() => elegir("ajuste")} />
