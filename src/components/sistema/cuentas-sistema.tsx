@@ -113,7 +113,7 @@ export function CuentasSistema({ idSolicitante, alAvisar }: { idSolicitante: num
         <FormularioCuentaSistema cuenta={cuentaPanel} idSolicitante={idSolicitante} alTerminar={terminar} alCancelar={() => setPanel(null)} />
       </PanelLateral>
 
-      <Modal abierto={cuentaDesactivar !== undefined} alCerrar={() => setIdDesactivar(null)}>
+      <Modal abierto={cuentaDesactivar !== undefined} alCerrar={() => setIdDesactivar(null)} titulo={`Desactivar cuenta de ${cuentaDesactivar?.usuario.nombre ?? "usuario"}`}>
         <h2 className="font-serif text-3xl">¿Desactivar la cuenta de {cuentaDesactivar?.usuario.nombre}?</h2>
         <p className="mt-3 text-sm text-gris">
           No podrá iniciar sesión. Sus pedidos, inscripciones y demás registros se conservan.
