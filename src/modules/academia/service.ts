@@ -5,6 +5,7 @@ import { aTexto, espacios } from "@/lib/validacion";
 import { requerirPermiso, requerirSesion } from "@/modules/autenticacion-usuarios/service";
 import type { Sesion } from "@/modules/autenticacion-usuarios/schema";
 import * as repositorio from "./repository";
+import { enviarYRegistrarNotificacion, prepararNotificacionInscripcion } from "@/modules/notificaciones/service";
 import type { Asistencia, CursoAcademia, DiaSemana, Inscripcion } from "./schema";
 import { DIAS_SEMANA, validarCurso, validarFechaAsistencia, validarIntervalo, type DatosCurso } from "./validaciones";
 
@@ -177,12 +178,23 @@ export async function inscribir(cuerpo: unknown): Promise<{ idInscripcion: numbe
   if (situacion.yaInscrito) throw new ErrorApi(409, "Ya tienes una inscripción registrada en este curso.");
   if (situacion.estado === "CERRADO") throw new ErrorApi(409, "El curso está cerrado y no recibe inscripciones.");
   if (situacion.cupos <= 0) throw new ErrorApi(409, "El curso ya no tiene cupos disponibles.");
+  let idInscripcion: number;
   try {
-    return { idInscripcion: await repositorio.inscribir(sesion.usuario.idUsuario, idCurso), idCurso };
+    idInscripcion = await repositorio.inscribir(sesion.usuario.idUsuario, idCurso);
   } catch (error) {
     if (esErrorBd(error, CODIGOS_BD.unico)) throw new ErrorApi(409, "Ya tienes una inscripción registrada en este curso.");
     if (esErrorBd(error, CODIGOS_BD.reglaDeNegocio)) throw new ErrorApi(409, "No fue posible completar la inscripción: el curso cambió mientras te inscribías. Revisa los cupos e intenta de nuevo.");
     throw error;
+  }
+  await notificarInscripcion(idInscripcion);
+  return { idInscripcion, idCurso };
+}
+
+async function notificarInscripcion(idInscripcion: number): Promise<void> {
+  try {
+    await enviarYRegistrarNotificacion(await prepararNotificacionInscripcion(idInscripcion));
+  } catch (error) {
+    console.error("La inscripción fue confirmada, pero falló la notificación:", error);
   }
 }
 
